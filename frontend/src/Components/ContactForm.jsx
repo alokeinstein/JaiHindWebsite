@@ -105,8 +105,8 @@ const ContactForm = ({ isOpen, onClose }) => {
 
   return (
     <AnimatePresence>
-      <motion.div
-        className="fixed min-h-screen inset-0 bg-black/80 backdrop-blur-lg flex items-center justify-center z-[9999] py-80"
+      <motion.div role="dialog" aria-label="Contact us" aria-modal="true" onKeyDown={e=>{if(e.key==="Escape") onClose()}}
+        className="fixed min-h-screen inset-0 bg-black/80 backdrop-blur-lg flex items-center justify-center z-[9999] p-4"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -118,9 +118,9 @@ const ContactForm = ({ isOpen, onClose }) => {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.3 }}
-          className="bg-white/10 border border-white/20 backdrop-blur-xl rounded-2xl p-8 w-[95%] md:w-full max-w-lg text-white shadow-2xl relative"
+          className="bg-gray-900 border-t-4 border-pink-600 max-h-full overflow-y-auto p-6 w-[95%] md:w-full max-w-lg text-white shadow-2xl relative"
         >
-          <button
+          <button autoFocus aria-label="Close contact form"
             onClick={onClose}
             className="absolute top-5 right-4 text-gray-300 hover:text-white text-xl"
           >
@@ -135,7 +135,7 @@ const ContactForm = ({ isOpen, onClose }) => {
             <div>
               <input
                 {...register("name", { required: "Name is required" })}
-                placeholder="Your Name"
+                aria-label="Your Name" placeholder="Your Name"
                 className="w-full p-3 rounded-lg bg-white/10 border border-white/20 placeholder-gray-300 focus:ring-2 focus:ring-blue-400 outline-none"
               />
               {errors.name && (
@@ -153,7 +153,7 @@ const ContactForm = ({ isOpen, onClose }) => {
                     message: "Invalid email address",
                   },
                 })}
-                placeholder="Email Address"
+                aria-label="Email Address" placeholder="Email Address"
                 className="w-full p-3 rounded-lg bg-white/10 border border-white/20 placeholder-gray-300 focus:ring-2 focus:ring-blue-400 outline-none"
               />
               {errors.email && (
@@ -170,7 +170,7 @@ const ContactForm = ({ isOpen, onClose }) => {
                     message: "Enter a valid 10-digit number",
                   },
                 })}
-                placeholder="Contact Number"
+                aria-label="Contact Number" placeholder="Contact Number"
                 className="w-full p-3 rounded-lg bg-white/10 border border-white/20 placeholder-gray-300 focus:ring-2 focus:ring-blue-400 outline-none"
               />
               {errors.phone && (
@@ -182,7 +182,7 @@ const ContactForm = ({ isOpen, onClose }) => {
               <textarea
                 {...register("message", { required: "Message is required" })}
                 rows="4"
-                placeholder="Your Message / Other Details"
+                aria-label="Your Message / Other Details" placeholder="Your Message / Other Details"
                 className="w-full p-3 rounded-lg bg-white/10 border border-white/20 placeholder-gray-300 focus:ring-2 focus:ring-blue-400 outline-none resize-none"
               ></textarea>
               {errors.message && (

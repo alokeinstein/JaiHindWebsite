@@ -142,7 +142,7 @@ export default function CSRPage() {
 
             {/* Banner Section */}
             {bannerImages.length > 0 && (
-                <div className="relative md:left-16 bg-white w-full md:w-[90%] h-[30vh] sm:h-[60vh] md:h-[80vh] rounded-2xl overflow-hidden mb-20 shadow-xl">
+                <div className="relative bg-white w-full aspect-video rounded-2xl overflow-hidden mb-20 shadow-xl">
                     <AnimatePresence mode="wait">
                         <motion.img
                             key={bannerIndex}
@@ -152,7 +152,7 @@ export default function CSRPage() {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ duration: 1 }}
-                            className="absolute inset-0 w-full h-full md:h-[80vh] object-contain"
+                            className="absolute inset-0 w-full h-full  object-contain"
                             onError={(e) => {
                                 // Fallback image on error
                                 e.target.src = FALLBACK_DATA.bannerImages[0];
@@ -180,7 +180,7 @@ export default function CSRPage() {
                                 <img
                                     src={initiative.image}
                                     alt={initiative.title}
-                                    className="w-full max-w-full h-64 sm:h-72 md:h-80 object-fill rounded-xl shadow-lg hover:scale-[1.02] transition-transform duration-500"
+                                    className="w-full max-w-full h-64 sm:h-72 md:h-80 object-cover rounded-xl shadow-lg hover:scale-[1.02] transition-transform duration-500"
                                     onError={(e) => {
                                         // Fallback image on error
                                         const fallbackInitiative = FALLBACK_DATA.initiatives.find(i => i.id === initiative.id);

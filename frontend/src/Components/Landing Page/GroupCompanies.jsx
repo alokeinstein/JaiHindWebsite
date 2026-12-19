@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, useAnimation } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { HiArrowRight } from "react-icons/hi";
 import { FiMapPin } from "react-icons/fi";
 
@@ -54,7 +54,7 @@ const Counter = ({ target, suffix = "", trigger }) => {
   useEffect(() => {
     if (!trigger) return;
     const end = parseInt(target, 10);
-    const duration = 1500;
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1500;
     const startTime = performance.now();
     let rafId;
 
@@ -94,7 +94,6 @@ export default function GroupCompanies() {
   // Intersection Observer states
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
-  const spinnerControlsArray = Array.from({ length: 6 }, () => useAnimation());
 
   // Fetch data from API
   useEffect(() => {
@@ -142,6 +141,7 @@ export default function GroupCompanies() {
   useEffect(() => {
     if (plants.length === 0) return;
 
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % plants.length);
     }, 4000);
@@ -156,22 +156,14 @@ export default function GroupCompanies() {
         const [entry] = entries;
         if (entry.isIntersecting) {
           setInView(true);
-          spinnerControlsArray.forEach((ctrl) => {
-            ctrl.set({ rotate: 0 });
-            ctrl.start({
-              rotate: 360,
-              transition: { duration: 2, ease: "easeOut" },
-            });
-          });
-        } else {
-          setInView(false);
+          observer.disconnect();
         }
       },
-      { threshold: 0.4 }
+      { threshold: 0.1 }
     );
     if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
-  }, [spinnerControlsArray]);
+  }, [loading]);
 
   // Get fallback image by plant id
   const getFallbackPlantImage = (id) => {
@@ -188,14 +180,14 @@ export default function GroupCompanies() {
   // Loading state
   if (loading) {
     return (
-      <section className="bg-gradient-to-b from-gray-50 via-white to-gray-100 py-16 md:mt-8 overflow-hidden min-h-[400px] flex items-center justify-center">
+      <section className="overview overflow-hidden min-h-[400px] flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
       </section>
     );
   }
 
   return (
-    <section className="bg-gradient-to-b from-gray-50 via-white to-gray-100 py-16 md:mt-8 overflow-hidden" ref={sectionRef}>
+    <section className="overview overflow-hidden" ref={sectionRef}>
       <div className="container mx-auto px-6 md:px-16 flex flex-col gap-12 md:gap-20">
 
         {/* Top Section: Text */}
@@ -266,7 +258,7 @@ export default function GroupCompanies() {
               {plants.map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => setIndex(i)}
+                  aria-label={plants[i].name} onClick={() => setIndex(i)}
                   className={`w-3 h-3 rounded-full transition-all duration-500 ${i === index
                     ? "bg-teal-900 scale-110 shadow-[0_0_6px_rgba(59,130,246,0.8)]"
                     : "bg-white/60 hover:bg-blue-400"
@@ -281,7 +273,7 @@ export default function GroupCompanies() {
             initial={{ opacity: 0, x: 60 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
-            className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-3 md:gap-2 lg:gap-3 text-center md:w-1/2 w-full justify-items-center"
+            className="metrics"
           >
             {stats.map((item, i) => (
               <motion.div
@@ -289,17 +281,12 @@ export default function GroupCompanies() {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="relative w-[160px] h-[160px] sm:w-[180px] sm:h-[200px] md:w-[150px] md:h-[170px] lg:w-[175px] lg:h-[195px] xl:w-[210px] xl:h-[240px] backdrop-blur-md rounded-xl shadow-lg p-4 sm:p-5 md:p-3 lg:p-4 xl:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col items-center justify-center overflow-hidden"
+                className="metric"
               >
-                {/* Rotating Border Circle — Responsive */}
-                <motion.div
-                  className="absolute top-2 sm:top-6 md:top-4 lg:top-6 xl:top-10 w-[72px] h-[72px] sm:w-[65px] sm:h-[65px] md:w-[55px] md:h-[55px] lg:w-[65px] lg:h-[65px] xl:w-[75px] xl:h-[75px] rounded-full border-4 border-t-pink-700 border-r-transparent border-b-pink-700 border-l-transparent"
-                  animate={spinnerControlsArray[i]}
-                  style={{ zIndex: 0 }}
-                />
+
 
                 <img
-                  src={item.icon}
+                  loading="lazy" src={item.icon}
                   alt={item.label}
                   className="h-12 w-12 sm:h-14 sm:w-14 md:h-10 md:w-10 lg:h-12 lg:w-12 xl:h-14 xl:w-14 mx-auto bg-gray-300 rounded-full"
                   onError={(e) => {

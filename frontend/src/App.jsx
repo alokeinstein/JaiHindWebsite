@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
@@ -8,56 +8,56 @@ import { usePageTracking } from "./Utility/useAnalytics.js";
 
 // ==================== PUBLIC WEBSITE IMPORTS ====================
 import LandingPage from './Components/LandingPage';
-import AboutMain from './Components/About Page/AboutMain';
-import ProductMain from "./Components/Product Page/ProductMain";
-import OurCore from './Components/Our Core/OurCore';
-import CareersPage from './Components/Careers';
+const AboutMain = lazy(() => import('./Components/About Page/AboutMain'));
+const ProductMain = lazy(() => import("./Components/Product Page/ProductMain"));
+const OurCore = lazy(() => import('./Components/Our Core/OurCore'));
+const CareersPage = lazy(() => import('./Components/Careers'));
 
 // ==================== ADMIN PANEL IMPORTS ====================
 // Auth
-import Welcome from "./AdminComponents/Welcome.jsx";
-import ForgotPassword from './AdminComponents/ForgetPassword.jsx';
+const Welcome = lazy(() => import("./AdminComponents/Welcome.jsx"));
+const ForgotPassword = lazy(() => import('./AdminComponents/ForgetPassword.jsx'));
 
 // Layout & Dashboard
-import AdminDashBoard from "./AdminComponents/AdminDashboard/AdminDashboard";
-import Dashboard from "./AdminComponents/MainComponents/Dashboard";
-import UserManagementSection from "./AdminComponents/MainComponents/Settings";
+const AdminDashBoard = lazy(() => import("./AdminComponents/AdminDashboard/AdminDashboard"));
+const Dashboard = lazy(() => import("./AdminComponents/MainComponents/Dashboard"));
+const UserManagementSection = lazy(() => import("./AdminComponents/MainComponents/Settings"));
 
 // Landing Page Sections
-import BannerSliderSection from "./AdminComponents/Sections/LandingPage/BannerSliderSection";
-import GroupCompaniesSection from "./AdminComponents/Sections/LandingPage/GroupCompaniesSection";
-import OurStrengthSection from "./AdminComponents/Sections/LandingPage/OurStrengthSection";
-import LandingProductSection from "./AdminComponents/Sections/LandingPage/LandingProductSection";
-import OurClientSection from "./AdminComponents/Sections/LandingPage/OurClientSection";
-import OurCultureSection from "./AdminComponents/Sections/LandingPage/OurCultureSection";
-import OurCSRSection from "./AdminComponents/Sections/LandingPage/OurCSRSection";
-import TestimonialSection from "./AdminComponents/Sections/LandingPage/TestimonialSection";
-import MediaCoverageSection from "./AdminComponents/Sections/LandingPage/MediaSection";
+const BannerSliderSection = lazy(() => import("./AdminComponents/Sections/LandingPage/BannerSliderSection"));
+const GroupCompaniesSection = lazy(() => import("./AdminComponents/Sections/LandingPage/GroupCompaniesSection"));
+const OurStrengthSection = lazy(() => import("./AdminComponents/Sections/LandingPage/OurStrengthSection"));
+const LandingProductSection = lazy(() => import("./AdminComponents/Sections/LandingPage/LandingProductSection"));
+const OurClientSection = lazy(() => import("./AdminComponents/Sections/LandingPage/OurClientSection"));
+const OurCultureSection = lazy(() => import("./AdminComponents/Sections/LandingPage/OurCultureSection"));
+const OurCSRSection = lazy(() => import("./AdminComponents/Sections/LandingPage/OurCSRSection"));
+const TestimonialSection = lazy(() => import("./AdminComponents/Sections/LandingPage/TestimonialSection"));
+const MediaCoverageSection = lazy(() => import("./AdminComponents/Sections/LandingPage/MediaSection"));
 
 // Our Core Page
-import OurCoreAdminPage from "./AdminComponents/Sections/OurCorePage/OurCorePage";
+const OurCoreAdminPage = lazy(() => import("./AdminComponents/Sections/OurCorePage/OurCorePage"));
 
 // Products Pages
-import CommercialVehiclesSection from "./AdminComponents/Sections/ProductsPage/CommProductsPage";
-import PassengerVehiclesSection from "./AdminComponents/Sections/ProductsPage/PassengerProductsPage";
+const CommercialVehiclesSection = lazy(() => import("./AdminComponents/Sections/ProductsPage/CommProductsPage"));
+const PassengerVehiclesSection = lazy(() => import("./AdminComponents/Sections/ProductsPage/PassengerProductsPage"));
 
 // Careers Page
-import CareersAdminPage from "./AdminComponents/Sections/CareersPage/CareersPage";
+const CareersAdminPage = lazy(() => import("./AdminComponents/Sections/CareersPage/CareersPage"));
 
 // About Us Pages
-import OurStoryPage from "./AdminComponents/Sections/AboutUsPage/OurStoryPage";
-import LeadershipPage from "./AdminComponents/Sections/AboutUsPage/LeadershipPage";
-import EventsAdminPage from "./AdminComponents/Sections/AboutUsPage/EventsPage";
-import CSRPageSection from "./AdminComponents/Sections/AboutUsPage/CSRPage";
-import AchievementsPage from "./AdminComponents/Sections/AboutUsPage/AchievementPage";
+const OurStoryPage = lazy(() => import("./AdminComponents/Sections/AboutUsPage/OurStoryPage"));
+const LeadershipPage = lazy(() => import("./AdminComponents/Sections/AboutUsPage/LeadershipPage"));
+const EventsAdminPage = lazy(() => import("./AdminComponents/Sections/AboutUsPage/EventsPage"));
+const CSRPageSection = lazy(() => import("./AdminComponents/Sections/AboutUsPage/CSRPage"));
+const AchievementsPage = lazy(() => import("./AdminComponents/Sections/AboutUsPage/AchievementPage"));
 
 // Contact Us Page
-import ContactSubmissionsPage from "./AdminComponents/Sections/ContactUs/ContactSubmissionsPage.jsx";
+const ContactSubmissionsPage = lazy(() => import("./AdminComponents/Sections/ContactUs/ContactSubmissionsPage.jsx"));
 
 function App() {
   const dispatch = useDispatch();
   const location = useLocation();
-  
+
 
   // Update canonical URL on every route change
   useEffect(() => {
@@ -91,6 +91,7 @@ function App() {
   usePageTracking();
 
   return (
+    <Suspense fallback={<p role="status" className="p-8">Loading…</p>}>
     <Routes>
       {/* ==================== PUBLIC WEBSITE ROUTES ==================== */}
       <Route path="/" element={<LandingPage />} />
@@ -167,10 +168,11 @@ function App() {
 
         {/* Settings (Admin Only) */}
         <Route path="settings" element={<UserManagementSection />} />
-        
+
       </Route>
 
     </Routes>
+    </Suspense>
   );
 }
 

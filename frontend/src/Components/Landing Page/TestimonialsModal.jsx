@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FaQuoteLeft } from "react-icons/fa";
 
@@ -68,7 +68,7 @@ const FALLBACK_DATA = {
   ],
 };
 
-export default function TestimonialCarousel3D() {
+export default function Testimonials() {
   // Data states
   const [header, setHeader] = useState(FALLBACK_DATA.header);
   const [testimonials, setTestimonials] = useState(FALLBACK_DATA.testimonials);
@@ -76,9 +76,7 @@ export default function TestimonialCarousel3D() {
 
   // UI states
   const [index, setIndex] = useState(0);
-  const intervalRef = useRef(null);
 
-  const next = () => setIndex((i) => (i + 1) % testimonials.length);
 
   // Fetch data from API
   useEffect(() => {
@@ -109,103 +107,23 @@ export default function TestimonialCarousel3D() {
     fetchTestimonialsData();
   }, []);
 
-  // Auto-slide every 4s
   useEffect(() => {
-    if (testimonials.length === 0) return;
-    startAuto();
-    return stopAuto;
-  }, [testimonials.length]);
+    if (loading || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setIndex(i => (i+1)%testimonials.length), 9000);
+    return () => clearInterval(timer);
+  }, [loading, testimonials.length]);
 
-  const startAuto = () => {
-    stopAuto();
-    intervalRef.current = setInterval(next, 4000);
-  };
-  const stopAuto = () => clearInterval(intervalRef.current);
-
-  // Loading state
-  if (loading) {
-    return (
-      <div className="relative flex flex-col items-center justify-center min-h-[100vh] bg-gradient-to-b from-gray-100 to-gray-900 py-12 px-4 overflow-hidden">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative flex flex-col items-center justify-center min-h-[100vh] bg-gradient-to-b from-gray-100 to-gray-900 py-12 px-4 overflow-hidden">
-      <h2 className="text-3xl md:text-4xl font-bold mb-20 md:mb-12 text-gray-900 dark:text-gray-500">
-        {header.title}
-      </h2>
-
-      <div className="relative w-full max-w-5xl h-[400px] flex items-center justify-center perspective-[1200px]">
-        {testimonials.map((t, i) => {
-          const diff = (i - index + testimonials.length) % testimonials.length;
-
-          let scale = 0.6;
-          let opacity = 0.4;
-          let zIndex = 0;
-          let x = 0;
-
-          if (diff === 0) {
-            scale = 1;
-            opacity = 1;
-            zIndex = 10;
-          } else if (diff === 1 || diff === testimonials.length - 1) {
-            scale = 0.7;
-            opacity = 0.7;
-            zIndex = 5;
-            x = diff === 1 ? 250 : -250;
-          } else if (diff === 2 || diff === testimonials.length - 2) {
-            scale = 0.5;
-            opacity = 0.5;
-            zIndex = 1;
-            x = diff === 2 ? 450 : -450;
-          } else {
-            opacity = 0;
-            scale = 0.4;
-          }
-
-          return (
-            <motion.div
-              key={t.id}
-              className="absolute w-[80%] md:w-[70%] bg-white dark:bg-gray-800 text-gray-950 dark:text-gray-200 shadow-2xl rounded-3xl p-8 md:p-10 text-center border border-gray-200"
-              style={{ zIndex }}
-              animate={{ x, scale, opacity }}
-              transition={{ duration: 0.8, ease: "easeInOut" }}
-            >
-              <div className="flex justify-center mb-4">
-                <div className="bg-pink-700 text-white p-4 rounded-full shadow-md">
-                  <FaQuoteLeft className="text-2xl" />
-                </div>
-              </div>
-              <p className="text-lg leading-relaxed mb-6 italic">"{t.text}"</p>
-              <h4 className="text-xl font-semibold text-pink-700 dark:text-pink-700">
-                {t.name}
-              </h4>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Oval Dots Navigation */}
-      <div className="flex justify-center mt-20 md:mt-12 space-x-3">
-        {testimonials.map((_, i) => (
-          <motion.button
-            key={i}
-            onClick={() => {
-              stopAuto();
-              setIndex(i);
-              startAuto();
-            }}
-            className="rounded-full h-3"
-            animate={{
-              width: i === index ? 20 : 8,
-              backgroundColor: i === index ? "#6366F1" : "#D1D5DB",
-            }}
-            transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          />
-        ))}
-      </div>
-    </div>
-  );
+  if (loading || !testimonials.length) return null;
+  const quote = testimonials[index];
+  return <section className="quotes">
+    <h2>{header.title}</h2>
+    <motion.blockquote key={quote.id} initial={{opacity:0}} animate={{opacity:1}}>
+      <FaQuoteLeft aria-hidden="true"/>
+      {quote.text}
+      <cite>{quote.name}</cite>
+    </motion.blockquote>
+    <div>{testimonials.map((item,i)=>
+      <button key={item.id} aria-label={"Testimonial "+(i+1)} aria-pressed={index===i} onClick={()=>setIndex(i)}/>
+    )}</div>
+  </section>;
 }

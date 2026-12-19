@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { HiArrowRight } from "react-icons/hi";
 
@@ -72,7 +71,6 @@ export default function ProductsSection() {
     // Data states
     const [header, setHeader] = useState(FALLBACK_DATA.header);
     const [divisions, setDivisions] = useState(FALLBACK_DATA.divisions);
-    const [loading, setLoading] = useState(true);
 
     // UI states
     const [activeTab, setActiveTab] = useState(FALLBACK_DATA.divisions[0].id);
@@ -102,120 +100,37 @@ export default function ProductsSection() {
                 }
             } catch (err) {
                 console.error("Failed to fetch landing products data, using fallback:", err);
-            } finally {
-                setLoading(false);
             }
         };
 
         fetchLandingProductsData();
     }, []);
 
-    // Loading state
-    if (loading) {
-        return (
-            <section className="relative min-h-screen bg-[#333333] py-20 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
-            </section>
-        );
-    }
-
-    return (
-        <section className="relative min-h-screen bg-[#333333] py-20">
-            <div className="container mx-auto px-6 md:px-12 grid md:grid-cols-[35%_60%] gap-12">
-                {/* LEFT SIDE */}
-                <div>
-                    <motion.h3
-                        initial={{ opacity: 0, y: -20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        className="text-lg text-white font-semibold"
-                    >
-                        {header.subtitle}
-                    </motion.h3>
-                    <motion.h2
-                        initial={{ opacity: 0, y: 10 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        className="text-3xl md:text-4xl font-extrabold text-slate-200 mb-8"
-                    >
-                        {header.title}
-                    </motion.h2>
-
-                    {/* Tabs (desktop) */}
-                    <div className="hidden lg:flex flex-col space-y-3">
-                        {divisions.map((p) => (
-                            <button
-                                key={p.id}
-                                onClick={() => setActiveTab(p.id)}
-                                className={`text-left px-6 py-4 rounded-md transition-all duration-300 border-b border-white/80 ${activeTab === p.id
-                                    ? "bg-gray-100 text-black"
-                                    : "bg-transparent text-white hover:bg-white/20"
-                                    }`}
-                            >
-                                {p.title}
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* Accordion (mobile) */}
-                    <div className="lg:hidden">
-                        {divisions.map((p) => (
-                            <div key={p.id} className="border-b border-white/80">
-                                <button
-                                    onClick={() =>
-                                        setActiveTab(activeTab === p.id ? null : p.id)
-                                    }
-                                    className="w-full text-left py-3 text-white font-semibold flex justify-between items-center"
-                                >
-                                    {p.title}
-                                    <span className="text-white font-bold text-2xl">
-                                        {activeTab === p.id ? "−" : "+"}
-                                    </span>
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* RIGHT SIDE (Product Info) */}
-                <AnimatePresence mode="wait">
-                    {divisions.map(
-                        (p) =>
-                            p.id === activeTab && (
-                                <motion.div
-                                    key={p.id}
-                                    initial={{ opacity: 0, x: 40 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: -40 }}
-                                    transition={{ duration: 0.5 }}
-                                    className="text-white"
-                                >
-                                    <h4 className="text-2xl font-bold mb-4">{p.title}</h4>
-                                    <p className="text-white/80 mb-6">{p.description}</p>
-
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-3">
-                                        {p.images.map((img, i) => (
-                                            <motion.img
-                                                key={i}
-                                                src={img}
-                                                alt={p.title}
-                                                className="rounded-lg shadow-lg bg-gray-200 transition-transform"
-                                                whileHover={{ scale: 1.01 }}
-                                            />
-                                        ))}
-                                    </div>
-
-                                    <div
-                                        onClick={() => Navigate(p.link)}
-                                        className="inline-flex items-center mt-8 text-white/80 font-semibold hover:scale-105 hover:text-pink-600 transition cursor-pointer"
-                                    >
-                                        <span>VIEW ALL PRODUCTS</span>
-                                        <HiArrowRight className="ml-2 text-lg" />
-                                    </div>
-
-                                </motion.div>
-                            )
-                    )}
-                </AnimatePresence>
-            </div>
-        </section>
-    );
+    const [index, select] = useState(0);
+    const dialog = useRef(null);
+    const current = divisions.find(d=>d.id===activeTab) || divisions[0];
+    const images = current.images || [];
+    return <section id="showcase">
+        <div className="choices">
+            <small>{header.subtitle}</small>
+            <h2>{header.title}</h2>
+            {divisions.map(d=><button key={d.id} aria-pressed={d.id===current.id}
+                onClick={()=>{select(0);setActiveTab(d.id)}}>{d.title}<HiArrowRight/></button>)}
+            <p>{current.description}</p>
+            <button className="action" onClick={()=>Navigate(current.link)}>View products <HiArrowRight/></button>
+        </div>
+        {images.length>0 && <div className="stage">
+            <button aria-label="Enlarge product" onClick={()=>dialog.current.showModal()}>
+                <img key={images[index]} loading="lazy" src={images[index]} alt={current.title}/>
+                <span>＋</span>
+            </button>
+            <div>{images.map((url,i)=><button key={url} aria-pressed={index===i} onClick={()=>select(i)}>
+                <img loading="lazy" src={url} alt={current.title+" "+(i+1)}/>
+            </button>)}</div>
+            <dialog ref={dialog} aria-label={current.title} onClick={()=>dialog.current.close()}>
+                <button aria-label="Close enlarged image">×</button>
+                <img src={images[index]} loading="lazy" alt={current.title}/>
+            </dialog>
+        </div>}
+    </section>
 }

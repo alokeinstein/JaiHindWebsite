@@ -156,6 +156,7 @@ export default function MediaCoverage() {
     useEffect(() => {
         if (entries.length === 0) return;
 
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const timer = setInterval(() => {
             setCurrentIndex((prev) => (prev + 1) % entries.length);
         }, 7000);
@@ -166,7 +167,7 @@ export default function MediaCoverage() {
     // Loading state
     if (loading) {
         return (
-            <div className="relative min-h-screen bg-blue-50 overflow-hidden flex items-center justify-center">
+            <div className="relative press overflow-hidden flex items-center justify-center">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
             </div>
         );
@@ -175,7 +176,7 @@ export default function MediaCoverage() {
     const currentSlide = entries[currentIndex];
 
     return (
-        <div className="relative min-h-screen bg-blue-50 overflow-hidden">
+        <div className="relative press overflow-hidden">
 
             {/* Main Section */}
             <div className="relative z-10 flex flex-col items-center justify-center py-10">
@@ -202,7 +203,7 @@ export default function MediaCoverage() {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -100 }}
                             transition={{ duration: 0.8 }}
-                            className="rounded-3xl bg-white/40 backdrop-blur-xl shadow-2xl p-8 sm:p-10 lg:p-14"
+                            className="bg-white p-4 sm:p-10 lg:p-14"
                         >
                             {/* Month Header */}
                             <div className="flex flex-col md:flex-row justify-between items-center mb-8 text-center md:text-left">
@@ -219,12 +220,12 @@ export default function MediaCoverage() {
                                         key={idx}
                                         whileHover={{ scale: 1.005 }}
                                         transition={{ duration: 0.4 }}
-                                        className="overflow-hidden rounded-2xl shadow-lg"
+                                        className="overflow-hidden "
                                     >
                                         <img
                                             src={src}
                                             alt={`${currentSlide.month} media ${idx + 1}`}
-                                            className="w-full h-[22rem] sm:h-[20rem] md:h-[24rem] lg:h-[40rem] object-fill transform transition-transform duration-700"
+                                            className="w-full h-[22rem] sm:h-[20rem] md:h-[24rem] lg:h-[40rem] object-contain transform transition-transform duration-700"
                                         />
                                     </motion.div>
                                 ))}
@@ -235,13 +236,13 @@ export default function MediaCoverage() {
 
 
                 {/* Dot Navigation */}
-                <div className="flex space-x-3 mt-10 bg-gray-400 backdrop-blur-3xl px-4 py-2 rounded-full">
+                <div className="flex flex-wrap justify-center gap-2 mt-10">
                     {entries.map((_, i) => (
                         <motion.button
                             key={i}
-                            onClick={() => setCurrentIndex(i)}
+                            aria-label={"Media slide "+(i+1)} onClick={() => setCurrentIndex(i)}
                             whileHover={{ scale: 1.01 }}
-                            className={`w-4 h-4 rounded-full transition-all duration-500 ${i === currentIndex ? "bg-white scale-125" : "bg-gray-900"
+                            className={`w-6 h-6 transition-all duration-500 ${i === currentIndex ? "bg-pink-700" : "bg-gray-900"
                                 }`}
                         />
                     ))}

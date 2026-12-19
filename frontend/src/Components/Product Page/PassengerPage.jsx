@@ -232,11 +232,11 @@ export default function PassengerVehicles() {
                 </div>
 
                 {/* Image + Hotspots */}
-                <div className="relative w-full h-[400px] md:h-[600px] overflow-hidden">
+                <div className="relative w-full aspect-[2/1] min-h-48 overflow-hidden">
                     <img
                         src={pageSettings.bannerImage}
                         alt="Passenger Vehicle"
-                        className="w-full h-full object-contain md:object-fill"
+                        className="w-full h-full object-fill"
                         onError={(e) => { e.target.src = FALLBACK_DATA.pageSettings.bannerImage; }}
                     />
 
@@ -257,10 +257,14 @@ export default function PassengerVehicles() {
                                         {activeHotspot === hotspot.id && (
                                             <span className="absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75 animate-ping" />
                                         )}
-                                        <motion.div
-                                            className={`relative w-4 h-4 rounded-full border-2 border-white cursor-pointer ${activeHotspot === hotspot.id
+                                        <motion.button
+                                            aria-label={hotspot.label || hotspot.product}
+                                            onClick={()=>handleHotspotClick(hotspot)}
+                                            onFocus={()=>setActiveHotspot(hotspot.id)}
+                                            onBlur={()=>setActiveHotspot(null)}
+                                            className={`relative w-6 h-6 rounded-full border-2 border-white cursor-pointer ${activeHotspot === hotspot.id
                                                     ? "bg-pink-600"
-                                                    : "bg-white/30 hover:bg-pink-500"
+                                                    : "bg-pink-700 hover:bg-pink-500"
                                                 }`}
                                             whileHover={{ scale: 1.3 }}
                                         />
@@ -275,7 +279,7 @@ export default function PassengerVehicles() {
                                             className="absolute z-30 bg-white rounded-xl shadow-2xl p-2 w-28"
                                             style={{ top: "110%", left: "50%", transform: "translateX(-50%)" }}
                                         >
-                                            <img
+                                            <img loading="lazy"
                                                 src={product.image}
                                                 alt={product.title}
                                                 className="w-full h-20 object-contain rounded-lg mb-1"
@@ -306,12 +310,12 @@ export default function PassengerVehicles() {
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
-                            className="relative bg-white rounded-2xl p-6 max-w-md w-[90%] shadow-2xl"
+                            className="relative relative bg-white rounded-2xl p-6 max-w-md w-[90%] shadow-2xl"
                             onClick={(e) => e.stopPropagation()}
                         >
                             <button
                                 onClick={() => { setSelectedProduct(null); setActiveHotspot(null); }}
-                                className="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl leading-none"
+                                aria-label="Close product" autoFocus onKeyDown={e=>{if(e.key==="Escape")e.currentTarget.click()}} className="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl leading-none"
                             >
                                 ✕
                             </button>
@@ -354,17 +358,18 @@ export default function PassengerVehicles() {
                                         transition={{ duration: 0.4, delay: index * 0.05 }}
                                         whileHover={{ scale: 1.03, y: -5 }}
                                         className="bg-white rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-xl transition-all"
+                                        role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelectedProduct(product)}}}
                                         onClick={() => setSelectedProduct(product)}
                                     >
                                         <div className="aspect-square overflow-hidden">
-                                            <img
+                                            <img loading="lazy"
                                                 src={product.image}
                                                 alt={product.title}
                                                 className="w-full h-full object-contain p-4 hover:scale-110 transition-transform duration-500"
                                             />
                                         </div>
                                         <div className="p-3 border-t">
-                                            <p className="text-sm font-medium text-slate-700 text-center truncate">
+                                            <p className="text-sm font-medium text-slate-700 text-center break-words">
                                                 {product.title}
                                             </p>
                                         </div>

@@ -180,7 +180,7 @@ export default function OurCore() {
         <div>
             <Header />
 
-            <section className="relative bg-gradient-to-b from-gray-200 via-white to-gray-200 py-24 px-6 overflow-hidden">
+            <section className="machines overflow-hidden">
 
                 {/* Heading Section */}
                 <div className="relative z-10 text-center max-w-5xl mx-auto mb-16">
@@ -217,8 +217,8 @@ export default function OurCore() {
                                 <motion.img
                                     src={item.image}
                                     alt={item.name}
-                                    onClick={() => setOpenCert(item)}
-                                    className="aspect-video h-56 object-fill rounded-2xl hover:scale-101 transition-transform duration-700 cursor-pointer"
+                                    role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click()}}} onClick={() => setOpenCert(item)}
+                                    className="w-full h-56 object-contain rounded-2xl hover:scale-101 transition-transform duration-700 cursor-pointer"
                                     onError={(e) => {
                                         const fallbackImg = getFallbackImage(item.id);
                                         if (fallbackImg) e.target.src = fallbackImg;
@@ -258,8 +258,8 @@ export default function OurCore() {
                             className="relative bg-white rounded-2xl shadow-2xl mt-12 max-w-xl p-3 w-[90%]"
                         >
                             {/* Close Button */}
-                            <button
-                                onClick={() => setOpenCert(null)}
+                            <button autoFocus aria-label="Close image" onKeyDown={e=>{if(e.key==="Escape")e.currentTarget.click()}}
+                                onClick={()=>setOpenCert(null)}
                                 className="absolute top-4 right-4 text-gray-600 hover:text-black text-2xl font-bold"
                             >
                                 <FiX size={18} />

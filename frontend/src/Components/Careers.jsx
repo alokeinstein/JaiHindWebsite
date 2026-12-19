@@ -202,7 +202,7 @@ export default function CareersPage() {
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8 }}
-                    className="w-full max-w-8xl flex flex-col-reverse md:flex-row items-center justify-between gap-10 mt-20 mb-16 p-8 md:p-20 bg-gradient-to-b from-blue-50 via-white to-blue-50"
+                    className="people"
                 >
                     <div className="flex-1 items-start">
                         <h2 className="text-4xl font-bold text-blue-950 mb-6">
@@ -226,7 +226,7 @@ export default function CareersPage() {
                         <img
                             src={lifeSection.imageUrl}
                             alt="Life at Jai Hind Auto"
-                            className="max-w-sm md:max-w-4xl h-full md:h-96 rounded-2xl shadow-lg md:object-cover object-contain"
+                            className="w-full h-full md:h-96 rounded-2xl shadow-lg md:object-cover object-contain"
                             onError={(e) => {
                                 e.target.src = FALLBACK_DATA.lifeSection.imageUrl;
                             }}
@@ -239,7 +239,7 @@ export default function CareersPage() {
                     initial={{ opacity: 0, y: 50 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
-                    className="w-full max-w-7xl bg-white shadow-2xl rounded-2xl overflow-hidden mb-16 p-4 md:p-0"
+                    className="w-full max-w-7xl bg-white border-y border-gray-200 overflow-hidden mb-16 p-4 md:p-0"
                 >
                     <div className="bg-slate-800 text-white py-4 px-6 text-xl font-semibold flex items-center gap-2">
                         <FaEnvelopeOpenText className="text-white" /> Current Openings
@@ -301,7 +301,7 @@ export default function CareersPage() {
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
-                    className="relative w-full bg-gradient-to-b from-blue-50 backdrop-blur-lg border border-white/30 shadow-xl p-8 md:p-20"
+                    className="relative w-full bg-gray-100 border border-white/30 shadow-xl p-8 md:p-20"
                 >
                     <div className="flex flex-col md:flex-row items-center justify-between mb-8">
                         <div className="flex items-center gap-4 mb-4 md:mb-0">
@@ -349,10 +349,10 @@ export default function CareersPage() {
                                 animate={{ y: 0, opacity: 1 }}
                                 exit={{ y: 50, opacity: 0 }}
                                 transition={{ type: "spring", stiffness: 100, damping: 15 }}
-                                className="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-8 relative"
+                                className="bg-white border-t-4 border-pink-700 max-h-[90svh] overflow-auto w-full max-w-lg p-8 relative"
                             >
                                 <button
-                                    onClick={handleCloseModal}
+                                    aria-label="Close application" autoFocus onClick={handleCloseModal}
                                     className="absolute top-4 right-4 text-gray-500 hover:text-gray-800"
                                 >
                                     <FaTimes size={20} />

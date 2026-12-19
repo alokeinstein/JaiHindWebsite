@@ -54,25 +54,25 @@ export default function OurCulture() {
     // Loading state
     if (loading) {
         return (
-            <section className="relative min-h-screen flex flex-col md:flex-row bg-gray-100 overflow-hidden items-center justify-center">
+            <section className="relative flex flex-col lg:flex-row bg-gray-100 overflow-hidden items-center justify-center">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
             </section>
         );
     }
 
     return (
-        <section className="relative min-h-screen flex flex-col md:flex-row bg-gray-100 overflow-hidden">
+        <section className="relative flex flex-col lg:flex-row bg-gray-100 overflow-hidden">
             {/* LEFT SIDE IMAGE */}
             <motion.div
                 initial={{ opacity: 0, x: -50 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1 }}
-                className="md:w-[90%] w-[100%] flex justify-center items-center h-[40vh] md:h-screen p-2 rounded-2xl overflow-hidden"
+                className="lg:w-1/2 flex items-center overflow-hidden"
             >
                 <img
                     src={data.image}
                     alt="Our Culture"
-                    className="w-auto h-[85vh] md:h-[60vh] object-contain md:object-fill rounded-2xl shadow-lg"
+                    className="w-full h-auto object-contain"
                     onError={(e) => {
                         e.target.src = FALLBACK_DATA.image;
                     }}
@@ -84,7 +84,7 @@ export default function OurCulture() {
                 initial={{ opacity: 0, x: 50 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1 }}
-                className="md:w-1/2 w-full flex flex-col justify-center px-8 md:px-16 py-12"
+                className="lg:w-1/2 w-full flex flex-col justify-center px-8 md:px-16 py-12"
             >
                 <div className="max-w-lg mx-auto text-justify md:text-left space-y-6">
                     <h2 className="text-2xl md:text-4xl font-bold text-slate-800">

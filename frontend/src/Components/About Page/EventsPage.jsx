@@ -125,12 +125,12 @@ export default function EventsPage() {
                             transition={{ delay: index * 0.05, duration: 0.6 }}
                             whileHover={{ scale: 1.03 }}
                             className="relative overflow-hidden rounded-sm shadow-lg group cursor-pointer"
-                            onClick={() => setSelectedImage(img)}
+                            role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click()}}} onClick={() => setSelectedImage(img)}
                         >
                             <img
                                 src={img.src}
                                 alt={img.caption}
-                                className="w-full h-72 object-fill transform transition-transform duration-700"
+                                className="w-full aspect-[4/3] object-cover transform transition-transform duration-700"
                                 onError={(e) => {
                                     // Fallback image on error
                                     const fallbackImg = FALLBACK_DATA.gallery.find(i => i.id === img.id);
@@ -147,7 +147,7 @@ export default function EventsPage() {
                         </motion.div>
                     ))}
                 </div>
-                
+
             </div>
 
             {/* ===== LIGHTBOX MODAL ===== */}
@@ -183,8 +183,8 @@ export default function EventsPage() {
                             <p className="text-center text-black bg-white pt-2 text-lg font-medium">
                                 {selectedImage.caption}
                             </p>
-                            <button
-                                onClick={() => setSelectedImage(null)}
+                            <button autoFocus aria-label="Close image" onKeyDown={e=>{if(e.key==="Escape")e.currentTarget.click()}}
+                                onClick={()=>setSelectedImage(null)}
                                 className="absolute top-3 right-3 bg-white/20 hover:bg-white/30 p-2 rounded-full text-white"
                             >
                                 <FaTimes className="text-xl text-black" />
