@@ -68,7 +68,7 @@ const OurClient = () => {
   // Loading state
   if (loading) {
     return (
-      <section className="relative flex flex-col justify-center items-center py-20 sm:py-24 md:py-28 min-h-[80vh] sm:min-h-screen bg-center bg-no-repeat bg-cover overflow-hidden">
+      <section className="relative flex flex-col justify-center items-center isolate py-20 px-6 bg-center bg-no-repeat bg-cover overflow-hidden">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
       </section>
     );
@@ -77,7 +77,7 @@ const OurClient = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative flex flex-col justify-center items-center py-20 sm:py-24 md:py-28 min-h-[80vh] sm:min-h-screen bg-center bg-no-repeat bg-cover overflow-hidden"
+      className="relative flex flex-col justify-center items-center isolate py-20 px-6 bg-center bg-no-repeat bg-cover overflow-hidden"
       style={{
         backgroundImage: `url('${header.backgroundImage}')`,
       }}
@@ -103,7 +103,7 @@ const OurClient = () => {
         }
       `}</style>
       <div
-        className="w-full max-w-7xl mx-auto overflow-hidden cursor-pointer relative z-20"
+        className="w-full max-w-7xl mx-auto overflow-x-auto cursor-pointer relative z-20"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
@@ -121,7 +121,7 @@ const OurClient = () => {
               className="flex-shrink-0 w-44 sm:w-52 h-28 flex items-center justify-center p-3 bg-transparent"
             >
               <img
-                src={logo}
+                loading="lazy" src={logo}
                 alt={`Client ${i % logos.length + 1}`}
                 className="max-h-full max-w-full object-contain"
               />

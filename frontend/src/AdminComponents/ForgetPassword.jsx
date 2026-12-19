@@ -116,7 +116,7 @@ export default function ForgotPassword({ onBack }) {
   };
 
   return (
-    <div className="space-y-5" >
+    <div className="reset space-y-5" >
 
       <h2 className="text-lg text-black font-semibold text-left mb-1">
         {stage === "email"}
@@ -146,7 +146,7 @@ export default function ForgotPassword({ onBack }) {
                 required: "Email is required",
                 pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email" },
               })}
-              className={`w-full p-2 rounded-2xl border-2 transition-all duration-200 
+              className={`w-full p-2 rounded-2xl border-2 transition-all duration-200
                   ${errors.email ? "border-red-500" : "border-black/40 focus:border-pink-600"}`}
             />
             {errors.email && (
@@ -157,7 +157,7 @@ export default function ForgotPassword({ onBack }) {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold 
+            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold
                 hover:bg-pink-700 transition-colors ${loading && "opacity-70 cursor-not-allowed"}`}
           >
             {loading ? "Sending OTP..." : "Send OTP"}
@@ -195,7 +195,7 @@ export default function ForgotPassword({ onBack }) {
                 maxLength: { value: 6, message: "OTP must be 6 digits" },
                 pattern: { value: /^[0-9]{6}$/, message: "OTP must be numeric" },
               })}
-              className={`w-full p-2 rounded-2xl border-2 transition-all duration-200 
+              className={`w-full p-2 rounded-2xl border-2 transition-all duration-200
                   tracking-widest text-center text-lg
                   ${errors.otp ? "border-red-500" : "border-black/40 focus:border-pink-600"}`}
             />
@@ -208,7 +208,7 @@ export default function ForgotPassword({ onBack }) {
             type="button"
             disabled={loading}
             onClick={handleResendOtp}
-            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold mb-2 
+            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold mb-2
                 hover:bg-pink-700 transition-colors ${loading && "opacity-70 cursor-not-allowed"}`}
           >
             Resend OTP
@@ -217,7 +217,7 @@ export default function ForgotPassword({ onBack }) {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold 
+            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold
                 hover:bg-pink-700 transition-colors ${loading && "opacity-70 cursor-not-allowed"}`}
           >
             Verify OTP
@@ -298,7 +298,7 @@ export default function ForgotPassword({ onBack }) {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold 
+            className={`w-full bg-pink-600 text-white py-3 rounded-2xl font-semibold
                 hover:bg-pink-700 transition-colors ${loading && "opacity-70 cursor-not-allowed"}`}
           >
             {loading ? "Resetting..." : "Reset Password"}

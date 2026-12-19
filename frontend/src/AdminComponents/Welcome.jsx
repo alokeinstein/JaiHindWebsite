@@ -9,13 +9,13 @@ export default function Welcome() {
   return (
     <div className="relative flex w-screen h-screen">
       {/* <div className="hidden md:block absolute inset-0 md:w-1/2 bg-[rgba(253,193,19)]"> */}
-      <div className="hidden md:flex flex-col items-center justify-center absolute inset-0 md:w-1/2 bg-gray-300">
+      <div className="hidden md:flex flex-col items-center justify-center absolute inset-0 md:w-1/2 bg-gray-900">
         <img
           src="https://ik.imagekit.io/jaihind/Logo/rheer4ccljqr6acywuoc.webp?updatedAt=1771218677791"
           alt="Background"
-          className="w-50 h-50 object-fill"
+          className="w-40 bg-white p-4 object-contain"
         />
-        <p className="mt-6 text-2xl font-extrabold tracking-widest uppercase text-transparent bg-clip-text bg-linear-to-r from-gray-800 via-gray-600 to-gray-900 drop-shadow-md">
+        <p className="mt-6 text-2xl font-extrabold tracking-widest uppercase text-white">
           Drive with Power & Passion
         </p>
         <div className="mt-2 w-96 h-1 bg-linear-to-r from-gray-400 to-gray-600 rounded-full"></div>
@@ -29,7 +29,7 @@ export default function Welcome() {
             <img src="https://ik.imagekit.io/jaihind/Logo/rheer4ccljqr6acywuoc.webp?updatedAt=1771218677791" alt="Logo" className="h-20" />
           </h1>
 
-          <div className="w-full max-w-md bg-white backdrop-blur-lg border border-white/20 rounded-2xl md:ml-4 p-8 shadow-2xl">
+          <div className="w-full max-w-md bg-white border-t-4 border-pink-700 p-8 shadow-lg">
             {view === "login" && (
               <LoginForm
                 switchToSignup={() => setView("signup")}

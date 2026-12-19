@@ -7,7 +7,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["italic"],
+        sans: ["Segoe UI", "Arial", "sans-serif"],
+      },
+      colors: {
+        pink: {400:"#df7897",500:"#b72150",600:"#9b153e",700:"#851137",800:"#640d2a"},
       },
     },
   },

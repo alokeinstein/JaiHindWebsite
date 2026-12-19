@@ -86,7 +86,7 @@ export default function CSRSection() {
     }
 
     return (
-        <section className="relative min-h-scree bg-white/50 py-20 px-6 overflow-hidden">
+        <section className="relative community overflow-hidden">
             <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-start">
 
                 {/* LEFT SIDE */}
@@ -156,10 +156,10 @@ export default function CSRSection() {
                         transition={{ duration: 0.5 }}
                         className="overflow-hidden rounded-2xl shadow-lg"
                     >
-                        <img
+                        <img loading="lazy"
                             src={src}
                             alt={`CSR ${i + 1}`}
-                            className="w-full h-[20rem] sm:h-[20rem] object-fill transform transition-transform duration-700"
+                            className="w-full h-[20rem] sm:h-[20rem] object-cover transform transition-transform duration-700"
                             onError={(e) => {
                                 if (FALLBACK_DATA.images[i]) {
                                     e.target.src = FALLBACK_DATA.images[i];

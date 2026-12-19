@@ -232,7 +232,7 @@ export default function OurStory() {
     }
 
     return (
-        <section className="relative w-full overflow-hidden rounded-xl bg-gray-100 pl-2">
+        <section className="relative w-full overflow-hidden rounded-xl bg-white py-10 px-6">
             {/* Header Section */}
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-slate-900">
                 {header.title}
@@ -249,7 +249,7 @@ export default function OurStory() {
                 )}
             </p>
 
-            <div className="border-gray-500 border-b-4 mt-4 rounded-full" />
+            <div className="border-gray-300 border-b mt-4 rounded-full" />
 
             {/* Founding Member Section */}
             <div className="container pt-16 mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -280,7 +280,7 @@ export default function OurStory() {
                 <motion.img
                     src={foundingMember.imageUrl}
                     alt="Company Ground"
-                    className="w-full h-[520px] object-cover rounded-2xl shadow-xl border border-gray-300"
+                    className="w-full aspect-[4/5] max-h-[540px] object-cover rounded-2xl shadow-xl border border-gray-300"
                     initial={{ opacity: 0, x: 80 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8 }}

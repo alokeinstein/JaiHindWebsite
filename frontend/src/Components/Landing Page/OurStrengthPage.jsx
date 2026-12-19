@@ -91,7 +91,7 @@ export default function OurStrength() {
   }
 
   return (
-    <section className="min-h-screen bg-gray-100 py-16 px-6 md:px-16">
+    <section className="capabilities">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -30 }}
@@ -120,10 +120,10 @@ export default function OurStrength() {
           >
             <div className="flex flex-col h-auto min-h-[420px] sm:min-h-[500px]">
               <div className="w-full aspect-[4/3] overflow-hidden rounded-lg border-b-2 border-black">
-                <img
+                <img loading="lazy"
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-fill transform hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
                   onError={(e) => {
                     const fallbackImg = getFallbackCardImage(item.id);
                     if (fallbackImg) e.target.src = fallbackImg;
@@ -139,14 +139,13 @@ export default function OurStrength() {
                   {item.description}
                 </p>
 
-                <div className="mt-20">
-                  <a
-                    rel="noopener noreferrer"
+                <div className="mt-6">
+                  <button
                     className="inline-block cursor-pointer border border-pink-700 text-pink-700 px-5 py-2 rounded-sm font-medium hover:bg-pink-700 hover:text-white transition-all duration-300"
                     onClick={() => { Navigate(item.link) }}
                   >
                     Explore More
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>

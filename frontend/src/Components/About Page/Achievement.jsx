@@ -128,7 +128,8 @@ export default function Achievements() {
     useEffect(() => {
         if (slides.length === 0) return;
 
-        const interval = setInterval(() => {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const interval = setInterval(() => {
             setCurrent((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
         }, 5000);
 
@@ -139,7 +140,7 @@ export default function Achievements() {
     const getCategory = (slug) => {
         const apiCategory = categories.find((cat) => cat.slug === slug);
         if (apiCategory) return apiCategory;
-        
+
         // Fallback to default category
         return FALLBACK_DATA.categories.find((cat) => cat.slug === slug);
     };
@@ -183,7 +184,7 @@ export default function Achievements() {
 
             {/* Hero Slider */}
             {slides.length > 0 && (
-                <div className="relative h-[45vh] sm:h-[50vh] md:h-[80vh] w-full md:max-w-7xl md:ml-10 md:mr-16 overflow-hidden mb-20 rounded-2xl shadow-lg">
+                <div className="relative h-[45vh] sm:h-[50vh] md:h-[80vh] w-full md:max-w-7xl mx-auto overflow-hidden mb-20 rounded-2xl shadow-lg">
                     <AnimatePresence>
                         <motion.div
                             key={current}
@@ -196,7 +197,7 @@ export default function Achievements() {
                             <img
                                 src={slides[current]?.image}
                                 alt="Award Banner"
-                                className="w-full h-full object-fill object-center"
+                                className="w-full h-full object-cover object-center"
                                 onError={(e) => {
                                     // Fallback image on error
                                     if (FALLBACK_DATA.slides[current]) {
@@ -206,7 +207,7 @@ export default function Achievements() {
                             />
 
                             {/* Overlay Text */}
-                            <div className="absolute inset-0 bg-black/10 flex items-center justify-center md:justify-start px-4 sm:px-6">
+                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center md:justify-start px-4 sm:px-6">
                                 <motion.h3
                                     key={slides[current]?.text}
                                     initial={{ opacity: 0, y: 30 }}
@@ -225,7 +226,7 @@ export default function Achievements() {
                         {slides.map((_, i) => (
                             <button
                                 key={i}
-                                onClick={() => setCurrent(i)}
+                                aria-label={"Award "+(i+1)} onClick={() => setCurrent(i)}
                                 className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${i === current ? "bg-white/90 scale-125" : "bg-white/40"
                                     }`}
                             />

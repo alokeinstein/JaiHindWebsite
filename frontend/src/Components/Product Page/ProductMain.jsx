@@ -47,7 +47,7 @@ export default function ProductMain() {
             <Header />
 
             {/* Main Section */}
-            <section className="min-h-screen pt-24 px-6 md:px-20 bg-gray-100">
+            <section className="chapter min-h-screen">
                 {/* Page Heading */}
                 <motion.h1
                     initial={{ opacity: 0, x: -50 }}
@@ -68,13 +68,13 @@ export default function ProductMain() {
                     {sections.map((item) => (
                         <li
                             key={item.id}
-                            onClick={() => handleSectionClick(item.id)}
+
                             className={`cursor-pointer transition-all duration-300 ${activeSection === item.id
                                     ? "text-pink-700 font-bold border-blue-900"
                                     : "text-gray-800 hover:text-blue-800"
                                 }`}
                         >
-                            {item.label}
+                            <button aria-current={activeSection===item.id?"page":undefined} onClick={() => handleSectionClick(item.id)}>{item.label}</button>
                         </li>
                     ))}
                 </motion.ul>

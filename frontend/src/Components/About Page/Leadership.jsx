@@ -132,7 +132,7 @@ export default function Leadership() {
                 <div key={leader.id}>
                     {/* Leader Section */}
                     <div
-                        className={`flex flex-col ${leader.layoutDirection === "right" ? "md:flex-row-reverse" : "md:flex-row"
+                        className={`flex flex-col ${leader.layoutDirection === "right" ? "lg:flex-row-reverse" : "lg:flex-row"
                             } items-center ${index === 0 ? "gap-12 py-4" : "justify-between gap-12 px-6 md:px-20 py-12"}`}
                     >
                         {/* Text */}
@@ -140,7 +140,7 @@ export default function Leadership() {
                             initial={{ opacity: 0, x: leader.layoutDirection === "left" ? 40 : -40 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.7 }}
-                            className="md:w-[850px]"
+                            className="lg:w-3/5"
                         >
                             <p className="text-2xl font-semibold text-slate-800 mb-1">
                                 {leader.name}
@@ -158,12 +158,12 @@ export default function Leadership() {
                             initial={{ opacity: 0, x: leader.layoutDirection === "right" ? -40 : 40 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.7 }}
-                            className={`md:w-1/2 flex ${index === 0 ? "justify-around" : "justify-center"}`}
+                            className={`lg:w-1/2 flex ${index === 0 ? "justify-around" : "justify-center"}`}
                         >
                             <img
                                 src={leader.imageUrl}
                                 alt={leader.name}
-                                className={`rounded-2xl shadow-lg ${index === 2 ? "w-full md:w-full" : "w-full md:w-4/5"} object-contain`}
+                                className={`rounded-2xl shadow-lg ${index === 2 ? "w-full lg:w-full" : "w-full lg:w-4/5"} object-contain`}
                                 onError={(e) => {
                                     // Fallback image on error
                                     const fallbackLeader = FALLBACK_DATA.mainLeaders.find(l => l.id === leader.id);
@@ -191,7 +191,7 @@ export default function Leadership() {
                     {coreManagement.title}
                 </motion.h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {coreManagement.team.map((member, index) => (
                         <motion.div
                             key={member.id}
@@ -200,7 +200,7 @@ export default function Leadership() {
                             transition={{ duration: 0.5, delay: index * 0.1 }}
                             className="p-6 text-center"
                         >
-                            <div className="relative w-64 h-64 mx-auto mb-4">
+                            <div className="relative w-full max-w-64 aspect-square mx-auto mb-4">
                                 <img
                                     src={member.imageUrl}
                                     alt={member.name}
