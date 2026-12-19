@@ -1,3 +1,4 @@
+import BannerSlider from "./BannerSlider";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -177,26 +178,10 @@ export default function GroupCompanies() {
     return fallbackStat?.icon || "";
   };
 
-  // Loading state
-  if (loading) {
-    return (
-      <section className="overview overflow-hidden min-h-[400px] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="overview overflow-hidden" ref={sectionRef}>
-      <div className="container mx-auto px-6 md:px-16 flex flex-col gap-12 md:gap-20">
-
+  return <>
+    <BannerSlider>
         {/* Top Section: Text */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="flex flex-col items-start text-left md:max-w-6xl mx-auto md:mx-0 md:pl-0"
-        >
+        <div className="intro-copy">
           <h2 className="text-3xl md:text-5xl font-bold text-gray-900 text-left md:text-left">
             {header.title}{" "}
             <span className="text-pink-700">{header.highlightedTitle}</span>
@@ -220,7 +205,11 @@ export default function GroupCompanies() {
               <HiArrowRight size={22} />
             </motion.span>
           </motion.button>
-        </motion.div>
+        </div>
+
+    </BannerSlider>
+    <section className="overview overflow-hidden" ref={sectionRef}>
+      <div className="container mx-auto px-6 md:px-16 flex flex-col gap-12 md:gap-20">
 
         {/* Bottom Section: Image Slider + Stats */}
         <div className="flex flex-col md:flex-row items-center justify-center gap-10 md:gap-16 mb-16">
@@ -309,5 +298,5 @@ export default function GroupCompanies() {
         </div>
       </div>
     </section>
-  );
+  </>;
 }

@@ -1,3 +1,4 @@
+import {useScene, ease} from "../useScene";
 import { useEffect, useState, useRef } from "react";
 import { FiArrowRight, FiArrowLeft, FiPause, FiPlay } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +18,7 @@ const FALLBACK_DATA = {
   ],
 };
 
-const BannerSlider = () => {
+const BannerSlider = ({children}) => {
   // Data states
   const [heroTexts, setHeroTexts] = useState(FALLBACK_DATA.heroTexts);
 
@@ -58,7 +59,27 @@ const BannerSlider = () => {
     return ()=>clearInterval(timer);
   },[paused,count]);
 
-  return <section className="film">
+  const scene = useScene((p, stage) => {
+    stage.style.setProperty("--open", ease(p));
+    stage.style.setProperty("--out", ease(p * 2.6));
+    stage.style.setProperty("--in", ease((p - .22) / .52));
+    stage.querySelector(".film").inert = p > .45;
+    stage.querySelector(".intro-copy").inert = p < .45;
+  }, 0);
+
+  useEffect(() => {
+    const player = video.current;
+    if (!window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !paused) player.play().catch(()=>pause(true));
+      else player.pause();
+    });
+    observer.observe(player);
+    return () => observer.disconnect();
+  }, [paused]);
+
+  return <div className="opening" ref={scene}><div>
+    <section className="film">
     <video ref={video} autoPlay={!paused} muted loop playsInline src={LOCAL_VIDEO_URL+"#t=2"} />
     <div>
       <small>Jai Hind Autotech</small>
@@ -71,11 +92,11 @@ const BannerSlider = () => {
       {String(textIndex+1).padStart(2,"0")}
       <progress max={count} value={textIndex+1}/>
       {String(count).padStart(2,"0")}
-      <button aria-label={paused?"Play":"Pause"} onClick={()=>{
-        if(paused) video.current.play(); else video.current.pause();
-        pause(!paused);
-      }}>{paused?<FiPlay/>:<FiPause/>}</button>
+      <button aria-label={paused?"Play":"Pause"} onClick={()=>pause(!paused)}>{paused?<FiPlay/>:<FiPause/>}</button>
     </aside>
-  </section>;
+    <button className="scroll-cue" onClick={()=>scene.current.scrollIntoView({block:"end",behavior:"smooth"})}>Scroll to explore ↓</button>
+  </section>
+  {children}
+  </div></div>;
 };
 export default BannerSlider;

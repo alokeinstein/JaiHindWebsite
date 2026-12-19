@@ -1,7 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { HiArrowRight } from "react-icons/hi";
 
+const Inspection = lazy(() => import("../Inspection"));
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -107,7 +109,7 @@ export default function ProductsSection() {
     }, []);
 
     const [index, select] = useState(0);
-    const dialog = useRef(null);
+    const [open, show] = useState(false);
     const current = divisions.find(d=>d.id===activeTab) || divisions[0];
     const images = current.images || [];
     return <section id="showcase">
@@ -120,17 +122,15 @@ export default function ProductsSection() {
             <button className="action" onClick={()=>Navigate(current.link)}>View products <HiArrowRight/></button>
         </div>
         {images.length>0 && <div className="stage">
-            <button aria-label="Enlarge product" onClick={()=>dialog.current.showModal()}>
+            <button aria-label="Enlarge product" onClick={()=>show(true)}>
                 <img key={images[index]} loading="lazy" src={images[index]} alt={current.title}/>
                 <span>＋</span>
             </button>
             <div>{images.map((url,i)=><button key={url} aria-pressed={index===i} onClick={()=>select(i)}>
                 <img loading="lazy" src={url} alt={current.title+" "+(i+1)}/>
             </button>)}</div>
-            <dialog ref={dialog} aria-label={current.title} onClick={()=>dialog.current.close()}>
-                <button aria-label="Close enlarged image">×</button>
-                <img src={images[index]} loading="lazy" alt={current.title}/>
-            </dialog>
+
         </div>}
+        {open && <Suspense fallback={<p role="status">Loading image…</p>}><Inspection product={{title:current.title,image:images[index]}} dismiss={()=>show(false)}/></Suspense>}
     </section>
 }

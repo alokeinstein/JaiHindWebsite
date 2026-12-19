@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import Inspection from "../Inspection";
+import Vehicle from "../Vehicle";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -112,13 +113,7 @@ export default function PassengerVehicles() {
     const [loading, setLoading] = useState(true);
 
     // UI states
-    const [heroIndex, setHeroIndex] = useState(0);
-    const [activeHotspot, setActiveHotspot] = useState(null);
     const [selectedProduct, setSelectedProduct] = useState(null);
-    const [activeCategory, setActiveCategory] = useState(null);
-
-    const navigate = useNavigate();
-    const categoryRefs = useRef({});
 
     // Set page title
     useEffect(() => {
@@ -158,43 +153,6 @@ export default function PassengerVehicles() {
         fetchData();
     }, []);
 
-    // Auto-slide hero text
-    useEffect(() => {
-        if (heroTexts.length === 0) return;
-        const interval = setInterval(() => {
-            setHeroIndex((prev) => (prev + 1) % heroTexts.length);
-        }, 5000);
-        return () => clearInterval(interval);
-    }, [heroTexts.length]);
-
-    // Set first category as active
-    useEffect(() => {
-        if (subcategories.length > 0 && !activeCategory) {
-            setActiveCategory(subcategories[0].id);
-        }
-    }, [subcategories, activeCategory]);
-
-    const findProductByTitle = (title) => {
-        for (const subcat of subcategories) {
-            const product = subcat.products.find(
-                (p) => p.title.toLowerCase() === title.toLowerCase()
-            );
-            if (product) return product;
-        }
-        return null;
-    };
-
-    const handleHotspotClick = (hotspot) => {
-        setActiveHotspot(hotspot.id);
-        const product = findProductByTitle(hotspot.product);
-        if (product) setSelectedProduct(product);
-    };
-
-    const scrollToCategory = (categoryId) => {
-        setActiveCategory(categoryId);
-        categoryRefs.current[categoryId]?.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -207,142 +165,32 @@ export default function PassengerVehicles() {
         <div>
 
             {/* ── Hero Section ── */}
-            <section className="w-full bg-white pt-8">
-                {/* Hero Text */}
-                <div className="px-2 md:px-4 mb-4">
-                    <AnimatePresence mode="wait">
-                        <motion.h2
-                            key={heroIndex}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.6 }}
-                            className="text-2xl md:text-4xl font-bold text-slate-800"
-                        >
-                            {heroTexts[heroIndex]}
-                        </motion.h2>
-                    </AnimatePresence>
-
-                    {/* Instruction text */}
-                    <div className="flex items-center gap-2 mt-3 text-gray-500 text-sm">
-                        <span>Hover on the</span>
-                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pink-600 text-white text-xs font-bold">+</span>
-                        <span>markers to explore our parts</span>
-                    </div>
-                </div>
-
-                {/* Image + Hotspots */}
-                <div className="relative w-full aspect-[2/1] min-h-48 overflow-hidden">
-                    <img
-                        src={pageSettings.bannerImage}
-                        alt="Passenger Vehicle"
-                        className="w-full h-full object-fill"
-                        onError={(e) => { e.target.src = FALLBACK_DATA.pageSettings.bannerImage; }}
-                    />
-
-                    {/* Hotspots — desktop only */}
-                    <div className="absolute inset-0 hidden md:block">
-                        {HOTSPOTS.map((hotspot) => {
-                            const product = findProductByTitle(hotspot.product);
-                            return (
-                                <div
-                                    key={hotspot.id}
-                                    className="absolute z-20"
-                                    style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
-                                    onMouseEnter={() => setActiveHotspot(hotspot.id)}
-                                    onMouseLeave={() => setActiveHotspot(null)}
-                                >
-                                    {/* Dot */}
-                                    <div className="relative">
-                                        {activeHotspot === hotspot.id && (
-                                            <span className="absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75 animate-ping" />
-                                        )}
-                                        <motion.button
-                                            aria-label={hotspot.label || hotspot.product}
-                                            onClick={()=>handleHotspotClick(hotspot)}
-                                            onFocus={()=>setActiveHotspot(hotspot.id)}
-                                            onBlur={()=>setActiveHotspot(null)}
-                                            className={`relative w-6 h-6 rounded-full border-2 border-white cursor-pointer ${activeHotspot === hotspot.id
-                                                    ? "bg-pink-600"
-                                                    : "bg-pink-700 hover:bg-pink-500"
-                                                }`}
-                                            whileHover={{ scale: 1.3 }}
-                                        />
-                                    </div>
-
-                                    {/* Tooltip */}
-                                    {activeHotspot === hotspot.id && product && (
-                                        <motion.div
-                                            initial={{ opacity: 0, scale: 0.9, y: 5 }}
-                                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                                            exit={{ opacity: 0 }}
-                                            className="absolute z-30 bg-white rounded-xl shadow-2xl p-2 w-28"
-                                            style={{ top: "110%", left: "50%", transform: "translateX(-50%)" }}
-                                        >
-                                            <img loading="lazy"
-                                                src={product.image}
-                                                alt={product.title}
-                                                className="w-full h-20 object-contain rounded-lg mb-1"
-                                            />
-                                            <p className="text-xs font-semibold text-slate-800 text-center">
-                                                {product.title}
-                                            </p>
-                                        </motion.div>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </section>
+            <Vehicle image={pageSettings.bannerImage} fallback={FALLBACK_DATA.pageSettings.bannerImage}
+                groups={subcategories} texts={heroTexts} markers={HOTSPOTS} inspect={setSelectedProduct}/>
 
             {/* ── Selected Product Modal ── */}
-            <AnimatePresence>
-                {selectedProduct && (
-                    <motion.div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => { setSelectedProduct(null); setActiveHotspot(null); }}
-                    >
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            className="relative relative bg-white rounded-2xl p-6 max-w-md w-[90%] shadow-2xl"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <button
-                                onClick={() => { setSelectedProduct(null); setActiveHotspot(null); }}
-                                aria-label="Close product" autoFocus onKeyDown={e=>{if(e.key==="Escape")e.currentTarget.click()}} className="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl leading-none"
-                            >
-                                ✕
-                            </button>
-                            <img
-                                src={selectedProduct.image}
-                                alt={selectedProduct.title}
-                                className="w-full h-64 object-contain rounded-lg mb-4"
-                            />
-                            <h3 className="text-xl font-bold text-slate-800 text-center">
-                                {selectedProduct.title}
-                            </h3>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {selectedProduct && <Inspection product={selectedProduct} dismiss={()=>setSelectedProduct(null)}/>}
 
             {/* ── Products Section ── */}
-            <section className="py-16 bg-gray-50">
+            <section id="catalogue" tabIndex={-1} className="py-16 bg-gray-50">
                 <div className="container mx-auto px-6">
                     <h2 className="text-3xl md:text-4xl font-bold text-left text-slate-800 mb-12">
                         {pageSettings.sectionHeading}
                     </h2>
+                    <label className="catalogue-jump">Jump to category
+                        <select value="" onChange={e=>{
+                            const group = document.getElementById(e.target.value);
+                            group?.focus({preventScroll:true});
+                            group?.scrollIntoView();
+                        }}>
+                            <option disabled value="">All categories</option>
+                            {subcategories.map(c=><option key={c.id} value={"parts-"+c.id}>{c.name}</option>)}
+                        </select>
+                    </label>
 
                     {subcategories.map((subcat) => (
                         <div
-                            key={subcat.id}
-                            ref={(el) => (categoryRefs.current[subcat.id] = el)}
+                            key={subcat.id} id={"parts-"+subcat.id} tabIndex={-1}
                             className="mb-16"
                         >
                             <h3 className="text-2xl font-semibold text-pink-700 mb-8 border-b-2 border-pink-200 pb-2">
