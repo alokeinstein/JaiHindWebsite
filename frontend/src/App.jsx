@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigationType, useLocation } from "react-router-dom";
 
 import { login } from "./Redux/authSlice.js";
 import { ProtectedRoutes } from "./Utility/ProtectedRoute";
@@ -57,6 +57,10 @@ const ContactSubmissionsPage = lazy(() => import("./AdminComponents/Sections/Con
 function App() {
   const dispatch = useDispatch();
   const location = useLocation();
+  const navigation = useNavigationType();
+  useEffect(() => {
+    if (navigation !== "POP" && !location.hash) window.scrollTo(0, 0);
+  }, [location.key, location.hash, navigation]);
 
 
   // Update canonical URL on every route change

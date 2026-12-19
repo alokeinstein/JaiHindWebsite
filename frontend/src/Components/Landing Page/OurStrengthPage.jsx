@@ -1,6 +1,6 @@
+import Factory from "../Factory";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -42,7 +42,6 @@ export default function OurStrength() {
   const [cards, setCards] = useState(FALLBACK_DATA.cards);
   const [loading, setLoading] = useState(true);
 
-  const Navigate = useNavigate();
 
   // Fetch data from API
   useEffect(() => {
@@ -91,7 +90,7 @@ export default function OurStrength() {
   }
 
   return (
-    <section className="capabilities">
+    <section className="works">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -30 }}
@@ -109,49 +108,7 @@ export default function OurStrength() {
       </motion.div>
 
       {/* Strength Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 mt-16">
-        {cards.map((item, index) => (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: index * 0.2 }}
-            className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden"
-          >
-            <div className="flex flex-col h-auto min-h-[420px] sm:min-h-[500px]">
-              <div className="w-full aspect-[4/3] overflow-hidden rounded-lg border-b-2 border-black">
-                <img loading="lazy"
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
-                  onError={(e) => {
-                    const fallbackImg = getFallbackCardImage(item.id);
-                    if (fallbackImg) e.target.src = fallbackImg;
-                  }}
-                />
-              </div>
-
-              <div className="flex flex-col flex-grow p-8">
-                <h4 className="text-lg md:text-xl font-bold text-gray-900 text-left">
-                  {item.title}
-                </h4>
-                <p className="text-gray-600 mt-8 text-sm md:text-base leading-tight text-justify">
-                  {item.description}
-                </p>
-
-                <div className="mt-6">
-                  <button
-                    className="inline-block cursor-pointer border border-pink-700 text-pink-700 px-5 py-2 rounded-sm font-medium hover:bg-pink-700 hover:text-white transition-all duration-300"
-                    onClick={() => { Navigate(item.link) }}
-                  >
-                    Explore More
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      <Factory cards={cards} fallback={getFallbackCardImage}/>
     </section>
   );
 }

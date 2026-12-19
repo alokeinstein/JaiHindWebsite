@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import Header from "./Header";
-import BannerSlider from "./Landing Page/BannerSlider";
 import GroupCompanies from "./Landing Page/GroupCompanies";
 import OurStrength from "./Landing Page/OurStrengthPage";
 import OurProducts from "./Landing Page/OurProducts";
@@ -21,7 +20,6 @@ export default function HomePage() {
   return (
     <div>
       <Header />
-      <BannerSlider />
       <GroupCompanies />
       <OurStrength />
       <OurProducts />

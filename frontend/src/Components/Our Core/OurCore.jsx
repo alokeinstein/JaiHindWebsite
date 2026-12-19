@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiX } from "react-icons/fi"
+import Exhibition from "./Exhibition";
 import Header from "../Header";
 import Footer from "../Footer";
 
@@ -118,9 +117,6 @@ export default function OurCore() {
     const [equipment, setEquipment] = useState(FALLBACK_DATA.equipment);
     const [loading, setLoading] = useState(true);
 
-    // Modal state
-    const [openCert, setOpenCert] = useState(null);
-
     // Set page title
     useEffect(() => {
         document.title = "Our Core | Jai Hind Auto Industries";
@@ -157,135 +153,12 @@ export default function OurCore() {
         fetchOurCoreData();
     }, []);
 
-    // Get fallback image by equipment id
-    const getFallbackImage = (id) => {
-        const fallbackItem = FALLBACK_DATA.equipment.find(e => e.id === id);
-        return fallbackItem?.image || "";
-    };
-
-    // Loading state
-    if (loading) {
-        return (
-            <div>
-                <Header />
-                <section className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-200 via-white to-gray-200">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-600"></div>
-                </section>
-                <Footer />
-            </div>
-        );
-    }
-
     return (
-        <div>
+        <>
             <Header />
-
-            <section className="machines overflow-hidden">
-
-                {/* Heading Section */}
-                <div className="relative z-10 text-center max-w-5xl mx-auto mb-16">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        className="text-4xl md:text-5xl font-bold text-slate-800 mb-6"
-                    >
-                        {header.title}
-                    </motion.h2>
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2, duration: 0.8 }}
-                        className="text-slate-900 text-lg leading-relaxed mx-auto"
-                    >
-                        {header.description}
-                    </motion.p>
-                </div>
-
-                {/* Product Grid */}
-                <div className="relative z-10 container mx-auto grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {equipment.map((item, index) => (
-                        <motion.div
-                            key={item.id}
-                            initial={{ opacity: 0, y: 40 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: index * 0.05 }}
-                            whileHover={{ scale: 1.03 }}
-                            className="bg-white shadow-md rounded-2xl overflow-hidden border border-gray-200 hover:shadow-2xl transition-all duration-500 flex flex-col p-2"
-                        >
-                            <div className="overflow-hidden">
-                                <motion.img
-                                    src={item.image}
-                                    alt={item.name}
-                                    role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.currentTarget.click()}}} onClick={() => setOpenCert(item)}
-                                    className="w-full h-56 object-contain rounded-2xl hover:scale-101 transition-transform duration-700 cursor-pointer"
-                                    onError={(e) => {
-                                        const fallbackImg = getFallbackImage(item.id);
-                                        if (fallbackImg) e.target.src = fallbackImg;
-                                    }}
-                                />
-                            </div>
-                            <div className="p-5 flex flex-col flex-grow">
-                                <h3 className="text-xl font-semibold text-pink-700 mb-2">
-                                    {item.name}
-                                </h3>
-                                <p className="text-gray-700 text-sm leading-relaxed">
-                                    {item.description}
-                                </p>
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
-            </section>
-
-            {/* Lightbox Modal */}
-            <AnimatePresence>
-                {openCert && (
-                    <motion.div
-                        className="fixed inset-0 z-50 flex items-center mt-10 justify-center bg-black/80 backdrop-blur-sm"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={() => setOpenCert(null)}
-                    >
-                        {/* Modal Box */}
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            transition={{ duration: 0.3 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="relative bg-white rounded-2xl shadow-2xl mt-12 max-w-xl p-3 w-[90%]"
-                        >
-                            {/* Close Button */}
-                            <button autoFocus aria-label="Close image" onKeyDown={e=>{if(e.key==="Escape")e.currentTarget.click()}}
-                                onClick={()=>setOpenCert(null)}
-                                className="absolute top-4 right-4 text-gray-600 hover:text-black text-2xl font-bold"
-                            >
-                                <FiX size={18} />
-                            </button>
-
-                            {/* Image */}
-                            <img
-                                src={openCert.image}
-                                alt={openCert.name}
-                                className="w-full max-h-[75vh] object-contain rounded-lg"
-                                onError={(e) => {
-                                    const fallbackImg = getFallbackImage(openCert.id);
-                                    if (fallbackImg) e.target.src = fallbackImg;
-                                }}
-                            />
-
-                            {/* Title */}
-                            <h3 className="text-center mt-2 text-black text-lg font-semibold">
-                                {openCert.name}
-                            </h3>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
+            {loading ? <main className="min-h-screen grid place-items-center" role="status">Loading machinery…</main> :
+                <Exhibition header={header} equipment={equipment} fallback={FALLBACK_DATA.equipment} />}
             <Footer />
-        </div>
+        </>
     );
 }
