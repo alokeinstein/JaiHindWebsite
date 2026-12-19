@@ -1,0 +1,16 @@
+/nodejs/
+/public_html/
+/JAIHIND_BACKEND/
+/JAIHIND_FRONTEND/
+/DO_NOT_UPLOAD_HERE
+/local-media/
+/local-ui/
+/.local/
+node_modules/
+dist/
+.env*
+*.sql
+*.log
+*.sqlite*
+*.pem
+*.key

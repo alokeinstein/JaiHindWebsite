@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Block admin panel from indexing
+Disallow: /admin/
+Disallow: /login
+Disallow: /forgot-password
+
+Sitemap: https://www.jaihindautotech.com/sitemap.xml

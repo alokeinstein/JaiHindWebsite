@@ -1,0 +1,14 @@
+@keyframes slide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-slide {
+  display: flex;
+  width: calc(200%); /* double for looping effect */
+  animation: slide 25s linear infinite;
+}
