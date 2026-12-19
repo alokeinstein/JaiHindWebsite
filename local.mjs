@@ -15,7 +15,9 @@ for (const type of ['ACCESS','REFRESH']) {
   process.env[type+'_TOKEN_EXPIRY'] = '15m'
 }
 function blocked() { throw Error('Outbound connections disabled in local preview') }
-net.Socket.prototype.connect = blocked
+const services = existsSync('.local/preview.json') && !process.argv.includes('--snapshot')
+const local = services ? await import('./local-services.mjs') : null
+net.Socket.prototype.connect = services ? local.localConnect : blocked
 globalThis.fetch = blocked
 
 // Substitute integrations before module evaluation, including Redis auto-connect.
@@ -28,6 +30,11 @@ const mocks = {
     export function deleteFromImageKit(){throw Error('Deletes disabled')}
   `,
   'Utility/sendOtpEmail.js': "export function sendOTPEmail(){throw Error('Email disabled')}"
+}
+if (services) {
+  await local.configure()
+  delete mocks['DB/DB.js']
+  delete mocks['Configs/redisClient.js']
 }
 registerHooks({
   resolve(specifier, context, next) {
@@ -66,8 +73,11 @@ server.use('/media',(req,res,next)=>{
   next()
 },express.static('local-media',{index:false,redirect:false}), (req,res)=>res.sendStatus(404))
 server.use((req,res,next)=>req.method==='GET' && (req.path==='/' || /^\/api\/v1\/content\/[\w/-]+\/public$/.test(req.path)) ? next() : res.sendStatus(403))
+if (services) {
+  const { connectDB } = await import(src+'DB/DB.js')
+  await connectDB()
+  const { default: cache } = await import(src+'Configs/redisClient.js')
+  if (await cache.ping() !== 'PONG') throw Error('Local cache unavailable')
+}
 const { app } = await import(src+'app.js')
-server.use(app).listen(5173,'127.0.0.1',()=>console.log(origin+' (local snapshot)'))
-
-
-
+server.use(app).listen(5173,'127.0.0.1',()=>console.log(origin+(services ? ' (local MySQL + Garnet)' : ' (local snapshot)')))
