@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs'
+import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('./local-ui/', import.meta.url)))
@@ -9,6 +9,10 @@ for(const name of ['index.html','src','vite.config.js','postcss.config.js','tail
 for(const name of ['IntroFinal.mp4','Logo_Header.webp','LOGO_WEBP.webp']) {
   fs.mkdirSync('public',{recursive:true})
   fs.copyFileSync(path.join(source,'public',name),'public/'+name)
+}
+const modelsSrc = path.join(source,'public','models')
+if (fs.existsSync(modelsSrc)) {
+  fs.cpSync(modelsSrc, 'public/models', {recursive:true})
 }
 for(const file of ['index.html',...fs.readdirSync('src',{recursive:true}).map(x=>'src/'+x)]) {
   if (!/\.(jsx?|css|html)$/.test(file)) continue
