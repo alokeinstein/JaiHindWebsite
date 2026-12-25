@@ -1,4 +1,4 @@
-﻿import { registerHooks } from 'node:module'
+import { registerHooks } from 'node:module'
 import { randomBytes } from 'node:crypto'
 import {existsSync} from 'node:fs'
 import net from 'node:net'
@@ -57,7 +57,7 @@ registerHooks({
 const {default:express} = await import(deps+'node_modules/express/index.js')
 const server = express()
 server.use((req,res,next)=>{
-  res.set('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'")
+  res.set('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'")
   res.set('X-DNS-Prefetch-Control','off')
   next()
 })

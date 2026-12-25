@@ -1,4 +1,4 @@
-import BannerSlider from "./BannerSlider";
+import CampusHero3D from "./CampusHero3D";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -179,35 +179,33 @@ export default function GroupCompanies() {
   };
 
   return <>
-    <BannerSlider>
-        {/* Top Section: Text */}
-        <div className="intro-copy">
-          <h2 className="text-3xl md:text-5xl font-bold text-gray-900 text-left md:text-left">
-            {header.title}{" "}
-            <span className="text-pink-700">{header.highlightedTitle}</span>
-          </h2>
-          <p className="text-gray-700 mt-6 text-base md:text-lg md:max-w-7xl md:text-left text-justify">
-            {header.description}
-          </p>
+    <CampusHero3D headerOverride={header}>
+      <div className="intro-copy">
+        <h2 className="text-3xl md:text-5xl font-bold text-gray-900 text-left md:text-left">
+          {header.title}{" "}
+          <span className="text-pink-700">{header.highlightedTitle}</span>
+        </h2>
+        <p className="text-gray-700 mt-6 text-base md:text-lg md:max-w-7xl md:text-left text-justify">
+          {header.description}
+        </p>
 
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="mt-8 inline-flex items-center gap-3 px-6 py-3 border border-gray-400 text-black font-medium rounded-sm backdrop-blur-md hover:bg-pink-700 hover:text-white transition-all duration-300 self-start md:self-start"
-            onClick={() => navigate("/our-core")}
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="mt-8 inline-flex items-center gap-3 px-6 py-3 border border-gray-400 text-black font-medium rounded-sm backdrop-blur-md hover:bg-pink-700 hover:text-white transition-all duration-300 self-start md:self-start"
+          onClick={() => navigate("/our-core")}
+        >
+          {header.buttonText}
+          <motion.span
+            initial={{ x: 0 }}
+            whileHover={{ x: 5 }}
+            transition={{ type: "spring", stiffness: 300 }}
           >
-            {header.buttonText}
-            <motion.span
-              initial={{ x: 0 }}
-              whileHover={{ x: 5 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              <HiArrowRight size={22} />
-            </motion.span>
-          </motion.button>
-        </div>
-
-    </BannerSlider>
+            <HiArrowRight size={22} />
+          </motion.span>
+        </motion.button>
+      </div>
+    </CampusHero3D>
     <section className="overview overflow-hidden" ref={sectionRef}>
       <div className="container mx-auto px-6 md:px-16 flex flex-col gap-12 md:gap-20">
 

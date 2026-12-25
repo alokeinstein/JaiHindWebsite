@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import TejuEntryCard from "../LeadershipJourney/TejuEntryCard";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -128,7 +129,13 @@ export default function Leadership() {
             </motion.div>
 
             {/* Main Leaders Sections */}
-            {mainLeaders.map((leader, index) => (
+            {mainLeaders.map((leader, index) => {
+                const isManagingDirector =
+                    leader.id === 3 ||
+                    /managing director/i.test(leader.role || "") && !/chief/i.test(leader.role || "") ||
+                    /tej(?:u|\s+ram)/i.test(leader.name || "");
+
+                return (
                 <div key={leader.id}>
                     {/* Leader Section */}
                     <div
@@ -160,25 +167,40 @@ export default function Leadership() {
                             transition={{ duration: 0.7 }}
                             className={`lg:w-1/2 flex ${index === 0 ? "justify-around" : "justify-center"}`}
                         >
-                            <img
-                                src={leader.imageUrl}
-                                alt={leader.name}
-                                className={`rounded-2xl shadow-lg ${index === 2 ? "w-full lg:w-full" : "w-full lg:w-4/5"} object-contain`}
-                                onError={(e) => {
-                                    // Fallback image on error
-                                    const fallbackLeader = FALLBACK_DATA.mainLeaders.find(l => l.id === leader.id);
-                                    if (fallbackLeader) {
-                                        e.target.src = fallbackLeader.imageUrl;
-                                    }
-                                }}
-                            />
+                            {isManagingDirector ? (
+                                <TejuEntryCard
+                                    src={leader.imageUrl}
+                                    alt={leader.name}
+                                    className="w-full lg:w-full"
+                                    onError={(e) => {
+                                        const fallbackLeader = FALLBACK_DATA.mainLeaders.find(l => l.id === leader.id);
+                                        if (fallbackLeader) {
+                                            e.target.src = fallbackLeader.imageUrl;
+                                        }
+                                    }}
+                                />
+                            ) : (
+                                <img
+                                    src={leader.imageUrl}
+                                    alt={leader.name}
+                                    className={`rounded-2xl shadow-lg ${index === 2 ? "w-full lg:w-full" : "w-full lg:w-4/5"} object-contain`}
+                                    onError={(e) => {
+                                        // Fallback image on error
+                                        const fallbackLeader = FALLBACK_DATA.mainLeaders.find(l => l.id === leader.id);
+                                        if (fallbackLeader) {
+                                            e.target.src = fallbackLeader.imageUrl;
+                                        }
+                                    }}
+                                />
+                            )}
                         </motion.div>
                     </div>
 
                     {/* Divider */}
                     <div className="h-1 w-full mt-12 mb-12 bg-slate-800 mx-0 md:mx-auto rounded-full" />
                 </div>
-            ))}
+                );
+            })}
 
             {/* Core Management Section */}
             <div className="px-6 text-left">
