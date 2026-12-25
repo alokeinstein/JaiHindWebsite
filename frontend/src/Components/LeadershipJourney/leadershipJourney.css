@@ -1,0 +1,1023 @@
+/* ============================================================================
+   Teju Baghel — Immersive 3D Leadership Journey
+   Editorial charcoal, titanium, warm champagne-gold & Jai Hind wine/cobalt UI
+   ============================================================================ */
+
+.tj-root {
+  --tj-bg: #07090d;
+  --tj-surface: #0e1218;
+  --tj-surface-2: rgba(15, 19, 27, 0.72);
+  --tj-ink: #f4f2ed;
+  --tj-muted: #a6abb5;
+  --tj-gold: #d8a855;
+  --tj-gold-soft: #f0cf8b;
+  --tj-wine: #b72150;
+  --tj-cobalt: #2b83e8;
+  --tj-border: rgba(255, 255, 255, 0.11);
+  --tj-edge: clamp(20px, 5vw, 88px);
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--tj-bg);
+  color: var(--tj-ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tj-root *,
+.tj-root *::before,
+.tj-root *::after {
+  box-sizing: border-box;
+}
+
+.tj-display {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.tj-serif {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Fixed Background 3D Stage */
+.tj-stage-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 35%, #121722 0%, #07090d 72%);
+}
+
+.tj-plate-stack {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tj-plate {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s ease-out;
+  filter: brightness(0.62) saturate(0.92);
+  will-change: opacity, transform;
+}
+
+.tj-plate.is-active {
+  opacity: 0.48;
+  transform: scale(1.0);
+}
+
+.tj-plate.is-fallback {
+  opacity: 0;
+}
+
+.tj-plate.is-fallback.is-active {
+  opacity: 0.78;
+}
+
+.tj-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tj-cut-veil {
+  position: absolute;
+  inset: 0;
+  background: #07090d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.tj-stage-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 48%, transparent 25%, rgba(5, 7, 11, 0.72) 100%),
+    linear-gradient(180deg, rgba(5, 7, 11, 0.72) 0%, transparent 18%, transparent 78%, rgba(5, 7, 11, 0.88) 100%);
+  pointer-events: none;
+}
+
+.tj-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+  pointer-events: none;
+}
+
+/* Minimal Cinematic Top Bar */
+.tj-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px var(--tj-edge);
+  background: linear-gradient(180deg, rgba(7, 9, 13, 0.86) 0%, rgba(7, 9, 13, 0) 100%);
+  pointer-events: none;
+}
+
+.tj-topbar > * {
+  pointer-events: auto;
+}
+
+.tj-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(10, 13, 19, 0.66);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--tj-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, transform 0.25s;
+}
+
+.tj-back:hover {
+  border-color: var(--tj-gold);
+  background: rgba(216, 168, 85, 0.14);
+  transform: translateX(-2px);
+}
+
+.tj-brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 237, 0.82);
+}
+
+.tj-brand-logo {
+  height: 30px;
+  width: auto;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 3px 6px;
+  border-radius: 3px;
+}
+
+/* Global Scroll Progress Hairline */
+.tj-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tj-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--tj-wine), var(--tj-gold), var(--tj-cobalt));
+}
+
+/* Right-Side Chapter Rail Navigation */
+.tj-rail {
+  position: fixed;
+  right: clamp(14px, 2.2vw, 32px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tj-rail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  color: rgba(244, 242, 237, 0.45);
+  transition: color 0.25s;
+}
+
+.tj-rail-btn:hover,
+.tj-rail-btn.is-active {
+  color: var(--tj-gold-soft);
+}
+
+.tj-rail-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.25s, transform 0.25s;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.tj-rail-btn:hover .tj-rail-label,
+.tj-rail-btn.is-active .tj-rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.tj-rail-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: transparent;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.tj-rail-btn.is-active .tj-rail-dot {
+  height: 26px;
+  background: linear-gradient(180deg, var(--tj-gold-soft), var(--tj-gold));
+  border-color: var(--tj-gold-soft);
+  box-shadow: 0 0 14px rgba(216, 168, 85, 0.55);
+}
+
+/* Mobile Bottom Progress Indicator */
+.tj-mobile-hud {
+  display: none;
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(10, 13, 19, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 237, 0.88);
+  white-space: nowrap;
+}
+
+.tj-mobile-hud b {
+  color: var(--tj-gold-soft);
+}
+
+/* Storytelling Foreground Flow */
+.tj-story {
+  position: relative;
+  z-index: 10;
+}
+
+.tj-chapter {
+  position: relative;
+  min-height: 112svh;
+  display: flex;
+  align-items: center;
+  padding: 92px var(--tj-edge) 56px;
+}
+
+.tj-chapter--hero {
+  min-height: 108svh;
+}
+
+.tj-chapter--compact {
+  min-height: 108svh;
+}
+
+.tj-sticky {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Editorial Eyebrow & Headings */
+.tj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tj-gold-soft);
+  margin-bottom: 18px;
+}
+
+.tj-eyebrow::before {
+  content: "";
+  width: 34px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--tj-gold), transparent);
+}
+
+.tj-title-hero {
+  font-size: clamp(44px, 7.2vw, 118px);
+  line-height: 0.94;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  margin: 0;
+  color: #ffffff;
+  text-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.tj-title-xl {
+  font-size: clamp(34px, 4.6vw, 72px);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  margin: 0 0 20px;
+  color: #ffffff;
+}
+
+.tj-gold-text {
+  background: linear-gradient(110deg, #f9e4b7 0%, #d8a855 52%, #b88230 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tj-copy {
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.7;
+  color: rgba(235, 236, 240, 0.88);
+  max-width: 56ch;
+}
+
+.tj-panel {
+  background: linear-gradient(145deg, rgba(14, 18, 26, 0.78), rgba(9, 12, 18, 0.62));
+  border: 1px solid var(--tj-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 6px;
+  padding: clamp(22px, 2.8vw, 38px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+}
+
+.tj-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 14, 20, 0.55);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(205, 210, 220, 0.8);
+}
+
+/* Chapter 1 Hero Split */
+.tj-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  height: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.tj-hero-role {
+  font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tj-gold-soft);
+  margin: 18px 0 28px;
+}
+
+.tj-hero-traits {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: clamp(20px, 2.3vw, 34px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: rgba(244, 242, 237, 0.94);
+}
+
+.tj-hero-traits span {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.tj-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 38px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 237, 0.65);
+}
+
+.tj-scroll-line {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, var(--tj-gold), transparent);
+  animation: tjPulse 2s ease-in-out infinite;
+}
+
+@keyframes tjPulse {
+  0%, 100% { transform: scaleY(0.5); opacity: 0.4; transform-origin: top; }
+  50% { transform: scaleY(1); opacity: 1; transform-origin: top; }
+}
+
+/* 2.5D Portrait Monolith Container */
+.tj-portrait-frame {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1 / 1;
+  margin-left: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  filter: drop-shadow(0 30px 70px rgba(0, 0, 0, 0.7));
+}
+
+.tj-portrait-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tj-portrait-fallback {
+  width: 92%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 100%);
+}
+
+.tj-portrait-halo {
+  position: absolute;
+  inset: 10% 8% 12%;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(216, 168, 85, 0.22) 0%, rgba(183, 33, 80, 0.08) 42%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Chapter 2 Roots Stops */
+.tj-roots-stops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.tj-stop-card {
+  padding: 14px 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(9, 13, 19, 0.65);
+  transition: border-color 0.35s, background 0.35s, transform 0.35s;
+}
+
+.tj-stop-card.is-lit {
+  border-color: rgba(216, 168, 85, 0.7);
+  background: rgba(216, 168, 85, 0.10);
+  transform: translateY(-2px);
+}
+
+.tj-stop-card small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tj-gold-soft);
+  margin-bottom: 4px;
+}
+
+.tj-stop-card strong {
+  display: block;
+  font-size: 15px;
+  color: #fff;
+}
+
+.tj-stop-card span {
+  display: block;
+  font-size: 12px;
+  color: var(--tj-muted);
+  margin-top: 2px;
+}
+
+/* Chapter 3 Foundation Giant Year */
+.tj-monument-year {
+  font-size: clamp(72px, 14vw, 180px);
+  line-height: 0.88;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  margin: 0 0 18px;
+}
+
+/* Chapter 4 Brand Badges */
+.tj-brand-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.tj-brand-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(10, 14, 21, 0.72);
+  overflow: hidden;
+}
+
+.tj-brand-card img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.tj-brand-card strong {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.tj-brand-card span {
+  font-size: 12px;
+  color: var(--tj-muted);
+}
+
+/* Chapter 5 Vision 2035 Monument */
+.tj-vision-center {
+  text-align: center;
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tj-vision-target {
+  font-size: clamp(46px, 8.8vw, 132px);
+  line-height: 0.94;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 12px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tj-vision-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 168, 85, 0.48);
+  background: rgba(216, 168, 85, 0.12);
+  color: var(--tj-gold-soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+/* Chapter 6 People First Photo Mosaic */
+.tj-people-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(20px, 3.5vw, 48px);
+  align-items: center;
+  max-width: 1380px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.tj-photo-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.tj-photo-card {
+  position: relative;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #0d1118;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.tj-photo-card img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.tj-photo-card--main img {
+  aspect-ratio: 16 / 10;
+}
+
+.tj-photo-card--sub img {
+  aspect-ratio: 21 / 9;
+}
+
+.tj-photo-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 16px 12px;
+  background: linear-gradient(180deg, transparent, rgba(5, 8, 12, 0.88));
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 237, 0.88);
+}
+
+.tj-beyond {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.tj-beyond h3 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tj-gold-soft);
+  margin: 0 0 8px;
+}
+
+/* Chapter 7 Philosophy */
+.tj-mantra {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 26px;
+}
+
+.tj-mantra-word {
+  font-size: clamp(32px, 5.2vw, 76px);
+  line-height: 0.98;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: #fff;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.tj-quote {
+  font-size: clamp(18px, 1.8vw, 26px);
+  line-height: 1.5;
+  color: rgba(244, 242, 237, 0.94);
+  font-style: italic;
+  border-left: 2px solid var(--tj-gold);
+  padding-left: 20px;
+  margin: 0 0 28px;
+  max-width: 44ch;
+}
+
+.tj-signature strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.tj-signature span {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tj-gold-soft);
+  margin-top: 3px;
+}
+
+.tj-signature small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tj-muted);
+  margin-top: 10px;
+}
+
+.tj-end-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 13px 26px;
+  border: 1px solid var(--tj-gold);
+  background: linear-gradient(120deg, rgba(216, 168, 85, 0.18), rgba(183, 33, 80, 0.22));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+}
+
+.tj-end-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 34px rgba(216, 168, 85, 0.28);
+  background: linear-gradient(120deg, rgba(216, 168, 85, 0.34), rgba(183, 33, 80, 0.38));
+}
+
+/* Interactive Entry Portrait Card (used in Leadership.jsx) */
+.tj-entry-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  perspective: 1100px;
+  border-radius: 16px;
+}
+
+.tj-entry-inner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #10141b;
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out, box-shadow 0.45s ease;
+  box-shadow: 0 18px 46px rgba(10, 14, 22, 0.16);
+}
+
+.tj-entry-card:hover .tj-entry-inner,
+.tj-entry-card:focus-visible .tj-entry-inner {
+  box-shadow: 0 32px 72px rgba(10, 14, 22, 0.36), 0 0 0 1px rgba(216, 168, 85, 0.65);
+}
+
+.tj-entry-border {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--tj-angle, 0deg),
+    rgba(216, 168, 85, 0.05) 0deg,
+    rgba(216, 168, 85, 0.92) 70deg,
+    rgba(183, 33, 80, 0.72) 130deg,
+    rgba(216, 168, 85, 0.05) 220deg,
+    rgba(216, 168, 85, 0.05) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.tj-entry-card:hover .tj-entry-border,
+.tj-entry-card:focus-visible .tj-entry-border {
+  opacity: 1;
+  animation: tjBorderSpin 4.2s linear infinite;
+}
+
+@property --tj-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes tjBorderSpin {
+  to {
+    --tj-angle: 360deg;
+  }
+}
+
+.tj-entry-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    circle at var(--tj-mx, 50%) var(--tj-my, 35%),
+    rgba(255, 226, 166, 0.28) 0%,
+    rgba(216, 168, 85, 0.08) 28%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+
+.tj-entry-card:hover .tj-entry-spotlight,
+.tj-entry-card:focus-visible .tj-entry-spotlight {
+  opacity: 1;
+}
+
+.tj-entry-img {
+  display: block;
+  width: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+
+.tj-entry-card:hover .tj-entry-img,
+.tj-entry-card:focus-visible .tj-entry-img {
+  transform: scale(1.035);
+  filter: contrast(1.04) brightness(0.92);
+}
+
+.tj-entry-cta {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 46px 22px 20px;
+  background: linear-gradient(180deg, transparent 0%, rgba(7, 9, 13, 0.86) 62%, rgba(7, 9, 13, 0.96) 100%);
+  transform: translateY(10px);
+  opacity: 0.92;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.tj-entry-card:hover .tj-entry-cta,
+.tj-entry-card:focus-visible .tj-entry-cta {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.tj-entry-cta-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f0cf8b;
+}
+
+.tj-entry-cta-sub {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.tj-entry-cta-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 207, 139, 0.7);
+  background: rgba(216, 168, 85, 0.16);
+  color: #fff;
+  transition: transform 0.3s ease, background 0.3s ease;
+  flex-shrink: 0;
+}
+
+.tj-entry-card:hover .tj-entry-cta-arrow,
+.tj-entry-card:focus-visible .tj-entry-cta-arrow {
+  transform: translateX(4px);
+  background: rgba(216, 168, 85, 0.34);
+}
+
+/* Cinematic Zoom Transition Portal Overlay */
+.tj-portal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #07090d;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .tj-hero-grid,
+  .tj-people-grid {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+
+  .tj-portrait-frame {
+    max-width: 340px;
+    aspect-ratio: 4 / 4.6;
+    margin: 0 auto;
+    order: -1;
+  }
+
+  .tj-rail {
+    display: none;
+  }
+
+  .tj-mobile-hud {
+    display: inline-flex;
+  }
+
+  .tj-chapter {
+    min-height: 120svh;
+  }
+
+  .tj-sticky {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    padding: 86px var(--tj-edge) 74px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tj-topbar {
+    padding: 12px 16px;
+  }
+
+  .tj-brand-mark span {
+    display: none;
+  }
+
+  .tj-back {
+    padding: 8px 14px;
+    font-size: 11px;
+  }
+
+  .tj-roots-stops,
+  .tj-brand-row {
+    grid-template-columns: 1fr;
+  }
+
+  .tj-portrait-frame {
+    max-width: 270px;
+  }
+
+  .tj-hero-traits {
+    font-size: 20px;
+  }
+
+  .tj-panel {
+    padding: 18px;
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .tj-plate,
+  .tj-entry-inner,
+  .tj-entry-border,
+  .tj-scroll-line {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tj-chapter {
+    min-height: auto;
+  }
+
+  .tj-sticky {
+    position: relative;
+    height: auto;
+    min-height: 92svh;
+  }
+}

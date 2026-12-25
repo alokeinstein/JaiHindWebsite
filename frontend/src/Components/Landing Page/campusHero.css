@@ -405,3 +405,23 @@
     height: 100svh;
   }
 }
+
+/* Keep the central driving view and the footer controls clear of story text. */
+.jh3d-overlay { padding-bottom: max(88px, 11svh); }
+.jh3d-card { max-width: min(43vw, 580px); }
+.jh3d-title { font-size: clamp(32px, 4.3vw, 68px); }
+.jh3d-runway:not([data-stage="aerial"]) .jh3d-desc { display: none; }
+.jh3d-runway:not([data-stage="aerial"]) .jh3d-title { font-size: clamp(26px, 3.1vw, 48px); }
+.jh3d-exit-veil { height: 9%; }
+@media (max-width: 899px) {
+  .jh3d-card { max-width: 85vw; }
+  .jh3d-overlay { padding-bottom: 75px; }
+  .jh3d-scroll-hint span { display: inline; }
+  .jh3d-eyebrow { margin-bottom: 10px; font-size: 10px; }
+  .jh3d-actions { margin-top: 14px; }
+}
+@media (max-height: 560px) {
+  .jh3d-desc, .jh3d-hud-top, .jh3d-eyebrow { display: none; }
+  .jh3d-title { font-size: 26px; }
+  .jh3d-overlay { padding-bottom: 72px; }
+}

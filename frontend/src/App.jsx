@@ -9,6 +9,7 @@ import { usePageTracking } from "./Utility/useAnalytics.js";
 // ==================== PUBLIC WEBSITE IMPORTS ====================
 import LandingPage from './Components/LandingPage';
 const AboutMain = lazy(() => import('./Components/About Page/AboutMain'));
+const TejuJourneyPage = lazy(() => import('./Components/LeadershipJourney/TejuJourneyPage'));
 const ProductMain = lazy(() => import("./Components/Product Page/ProductMain"));
 const OurCore = lazy(() => import('./Components/Our Core/OurCore'));
 const CareersPage = lazy(() => import('./Components/Careers'));
@@ -100,6 +101,8 @@ function App() {
       {/* ==================== PUBLIC WEBSITE ROUTES ==================== */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/about-us/*" element={<AboutMain />} />
+      <Route path="/about/teju-baghel" element={<TejuJourneyPage />} />
+      <Route path="/about-us/teju-baghel" element={<Navigate to="/about/teju-baghel" replace />} />
       <Route path="/our-core" element={<OurCore />} />
       <Route path="/careers" element={<CareersPage />} />
       <Route path="/our-products/*" element={<ProductMain />} />
