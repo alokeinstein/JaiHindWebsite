@@ -2,6 +2,7 @@ import Factory from "../Factory";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -37,42 +38,37 @@ const FALLBACK_DATA = {
 };
 
 export default function OurStrength() {
+  const apiUrl = `${BASE_URL}/api/v1/content/our-strength/public`;
+  const cachedInit = getCachedContent(apiUrl)?.data;
+
   // Data states
-  const [header, setHeader] = useState(FALLBACK_DATA.header);
-  const [cards, setCards] = useState(FALLBACK_DATA.cards);
-  const [loading, setLoading] = useState(true);
+  const [header, setHeader] = useState(() => cachedInit?.header ? {
+    title: cachedInit.header.title || FALLBACK_DATA.header.title,
+    highlightedText: cachedInit.header.highlightedText || FALLBACK_DATA.header.highlightedText,
+    description: cachedInit.header.description || FALLBACK_DATA.header.description,
+  } : FALLBACK_DATA.header);
+  const [cards, setCards] = useState(() => cachedInit?.cards?.length > 0 ? cachedInit.cards : FALLBACK_DATA.cards);
+  const [loading, setLoading] = useState(() => !cachedInit);
 
-
-  // Fetch data from API
+  // Fetch data from API (cached across route changes)
   useEffect(() => {
-    const fetchOurStrengthData = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/v1/content/our-strength/public`);
-        const result = await res.json();
-
-        if (result.success && result.data) {
-          // Use API data with fallback
-          if (result.data.header) {
-            setHeader({
-              title: result.data.header.title || FALLBACK_DATA.header.title,
-              highlightedText: result.data.header.highlightedText || FALLBACK_DATA.header.highlightedText,
-              description: result.data.header.description || FALLBACK_DATA.header.description,
-            });
-          }
-
-          if (result.data.cards?.length > 0) {
-            setCards(result.data.cards);
-          }
+    let active = true;
+    fetchCachedContent(apiUrl).then((data) => {
+      if (!active) return;
+      if (data) {
+        if (data.header) {
+          setHeader({
+            title: data.header.title || FALLBACK_DATA.header.title,
+            highlightedText: data.header.highlightedText || FALLBACK_DATA.header.highlightedText,
+            description: data.header.description || FALLBACK_DATA.header.description,
+          });
         }
-      } catch (err) {
-        console.error("Failed to fetch our strength data, using fallback:", err);
-      } finally {
-        setLoading(false);
+        if (data.cards?.length > 0) setCards(data.cards);
       }
-    };
-
-    fetchOurStrengthData();
-  }, []);
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [apiUrl]);
 
   // Get fallback image by card id
   const getFallbackCardImage = (id) => {

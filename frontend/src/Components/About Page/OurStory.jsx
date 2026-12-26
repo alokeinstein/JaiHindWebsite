@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -111,16 +112,31 @@ const FALLBACK_DATA = {
 };
 
 export default function OurStory() {
+    const apiUrl = `${BASE_URL}/api/v1/content/our-story/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [foundingMember, setFoundingMember] = useState(FALLBACK_DATA.foundingMember);
-    const [managementTeam, setManagementTeam] = useState(FALLBACK_DATA.managementTeam);
-    const [visionMissionValues, setVisionMissionValues] = useState(FALLBACK_DATA.visionMissionValues);
-    const [coreValues, setCoreValues] = useState(FALLBACK_DATA.coreValues);
-    const [corePurpose, setCorePurpose] = useState(FALLBACK_DATA.corePurpose);
-    const [futurePlans, setFuturePlans] = useState(FALLBACK_DATA.futurePlans);
-    const [timeline, setTimeline] = useState(FALLBACK_DATA.timeline);
-    const [loading, setLoading] = useState(true);
+    const [header, setHeader] = useState(() => cachedInit ? {
+        title: cachedInit.header?.title || FALLBACK_DATA.header.title,
+        description: cachedInit.header?.description || FALLBACK_DATA.header.description,
+    } : FALLBACK_DATA.header);
+    const [foundingMember, setFoundingMember] = useState(() => cachedInit?.foundingMember ? {
+        title: cachedInit.foundingMember.title || FALLBACK_DATA.foundingMember.title,
+        description: cachedInit.foundingMember.description || FALLBACK_DATA.foundingMember.description,
+        imageUrl: cachedInit.foundingMember.imageUrl || FALLBACK_DATA.foundingMember.imageUrl,
+    } : FALLBACK_DATA.foundingMember);
+    const [managementTeam, setManagementTeam] = useState(() => cachedInit?.managementTeam ? {
+        title: cachedInit.managementTeam.title || FALLBACK_DATA.managementTeam.title,
+        subtitle: cachedInit.managementTeam.subtitle || FALLBACK_DATA.managementTeam.subtitle,
+        description: cachedInit.managementTeam.description || FALLBACK_DATA.managementTeam.description,
+        imageUrl: cachedInit.managementTeam.imageUrl || FALLBACK_DATA.managementTeam.imageUrl,
+    } : FALLBACK_DATA.managementTeam);
+    const [visionMissionValues, setVisionMissionValues] = useState(() => cachedInit?.visionMissionValues?.length > 0 ? cachedInit.visionMissionValues : FALLBACK_DATA.visionMissionValues);
+    const [coreValues, setCoreValues] = useState(() => cachedInit?.coreValues?.length > 0 ? cachedInit.coreValues : FALLBACK_DATA.coreValues);
+    const [corePurpose, setCorePurpose] = useState(() => cachedInit?.corePurpose?.length > 0 ? cachedInit.corePurpose : FALLBACK_DATA.corePurpose);
+    const [futurePlans, setFuturePlans] = useState(() => cachedInit?.futurePlans?.length > 0 ? cachedInit.futurePlans : FALLBACK_DATA.futurePlans);
+    const [timeline, setTimeline] = useState(() => cachedInit?.timeline?.length > 0 ? cachedInit.timeline : FALLBACK_DATA.timeline);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     // Timeline slider state
     const [activeIndex, setActiveIndex] = useState(0);
@@ -131,77 +147,41 @@ export default function OurStory() {
         document.title = "Our Story | Jai Hind Auto Industries";
     }, []);
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchOurStoryData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/our-story/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback for each field
-                    setHeader({
-                        title: result.data.header?.title || FALLBACK_DATA.header.title,
-                        description: result.data.header?.description || FALLBACK_DATA.header.description,
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                setHeader({
+                    title: data.header?.title || FALLBACK_DATA.header.title,
+                    description: data.header?.description || FALLBACK_DATA.header.description,
+                });
+                if (data.foundingMember) {
+                    setFoundingMember({
+                        title: data.foundingMember.title || FALLBACK_DATA.foundingMember.title,
+                        description: data.foundingMember.description || FALLBACK_DATA.foundingMember.description,
+                        imageUrl: data.foundingMember.imageUrl || FALLBACK_DATA.foundingMember.imageUrl,
                     });
-
-                    if (result.data.foundingMember) {
-                        setFoundingMember({
-                            title: result.data.foundingMember.title || FALLBACK_DATA.foundingMember.title,
-                            description: result.data.foundingMember.description || FALLBACK_DATA.foundingMember.description,
-                            imageUrl: result.data.foundingMember.imageUrl || FALLBACK_DATA.foundingMember.imageUrl,
-                        });
-                    }
-
-                    if (result.data.managementTeam) {
-                        setManagementTeam({
-                            title: result.data.managementTeam.title || FALLBACK_DATA.managementTeam.title,
-                            subtitle: result.data.managementTeam.subtitle || FALLBACK_DATA.managementTeam.subtitle,
-                            description: result.data.managementTeam.description || FALLBACK_DATA.managementTeam.description,
-                            imageUrl: result.data.managementTeam.imageUrl || FALLBACK_DATA.managementTeam.imageUrl,
-                        });
-                    }
-
-                    setVisionMissionValues(
-                        result.data.visionMissionValues?.length > 0
-                            ? result.data.visionMissionValues
-                            : FALLBACK_DATA.visionMissionValues
-                    );
-
-                    setCoreValues(
-                        result.data.coreValues?.length > 0
-                            ? result.data.coreValues
-                            : FALLBACK_DATA.coreValues
-                    );
-
-                    setCorePurpose(
-                        result.data.corePurpose?.length > 0
-                            ? result.data.corePurpose
-                            : FALLBACK_DATA.corePurpose
-                    );
-
-                    setFuturePlans(
-                        result.data.futurePlans?.length > 0
-                            ? result.data.futurePlans
-                            : FALLBACK_DATA.futurePlans
-                    );
-
-                    setTimeline(
-                        result.data.timeline?.length > 0
-                            ? result.data.timeline
-                            : FALLBACK_DATA.timeline
-                    );
                 }
-            } catch (err) {
-                console.error("Failed to fetch our story data, using fallback:", err);
-                // Fallback data is already set as initial state
-            } finally {
-                setLoading(false);
+                if (data.managementTeam) {
+                    setManagementTeam({
+                        title: data.managementTeam.title || FALLBACK_DATA.managementTeam.title,
+                        subtitle: data.managementTeam.subtitle || FALLBACK_DATA.managementTeam.subtitle,
+                        description: data.managementTeam.description || FALLBACK_DATA.managementTeam.description,
+                        imageUrl: data.managementTeam.imageUrl || FALLBACK_DATA.managementTeam.imageUrl,
+                    });
+                }
+                setVisionMissionValues(data.visionMissionValues?.length > 0 ? data.visionMissionValues : FALLBACK_DATA.visionMissionValues);
+                setCoreValues(data.coreValues?.length > 0 ? data.coreValues : FALLBACK_DATA.coreValues);
+                setCorePurpose(data.corePurpose?.length > 0 ? data.corePurpose : FALLBACK_DATA.corePurpose);
+                setFuturePlans(data.futurePlans?.length > 0 ? data.futurePlans : FALLBACK_DATA.futurePlans);
+                setTimeline(data.timeline?.length > 0 ? data.timeline : FALLBACK_DATA.timeline);
             }
-        };
-
-        fetchOurStoryData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Auto-play timeline
     const startAutoPlay = useCallback(() => {

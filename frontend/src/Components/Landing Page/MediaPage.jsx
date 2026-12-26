@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -114,43 +115,38 @@ const FALLBACK_DATA = {
 };
 
 export default function MediaCoverage() {
+    const apiUrl = `${BASE_URL}/api/v1/content/media-coverage/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [entries, setEntries] = useState(FALLBACK_DATA.entries);
-    const [loading, setLoading] = useState(true);
+    const [header, setHeader] = useState(() => cachedInit?.header ? {
+        title: cachedInit.header.title || FALLBACK_DATA.header.title,
+        subtitle: cachedInit.header.subtitle || FALLBACK_DATA.header.subtitle,
+    } : FALLBACK_DATA.header);
+    const [entries, setEntries] = useState(() => cachedInit?.entries?.length > 0 ? cachedInit.entries : FALLBACK_DATA.entries);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     // UI states
     const [currentIndex, setCurrentIndex] = useState(0);
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchMediaCoverageData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/media-coverage/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback
-                    if (result.data.header) {
-                        setHeader({
-                            title: result.data.header.title || FALLBACK_DATA.header.title,
-                            subtitle: result.data.header.subtitle || FALLBACK_DATA.header.subtitle,
-                        });
-                    }
-
-                    if (result.data.entries?.length > 0) {
-                        setEntries(result.data.entries);
-                    }
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                if (data.header) {
+                    setHeader({
+                        title: data.header.title || FALLBACK_DATA.header.title,
+                        subtitle: data.header.subtitle || FALLBACK_DATA.header.subtitle,
+                    });
                 }
-            } catch (err) {
-                console.error("Failed to fetch media coverage data, using fallback:", err);
-            } finally {
-                setLoading(false);
+                if (data.entries?.length > 0) setEntries(data.entries);
             }
-        };
-
-        fetchMediaCoverageData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Auto-slide
     useEffect(() => {

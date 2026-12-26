@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FaQuoteLeft } from "react-icons/fa";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -69,43 +70,34 @@ const FALLBACK_DATA = {
 };
 
 export default function Testimonials() {
+  const apiUrl = `${BASE_URL}/api/v1/content/testimonials/public`;
+  const cachedInit = getCachedContent(apiUrl)?.data;
+
   // Data states
-  const [header, setHeader] = useState(FALLBACK_DATA.header);
-  const [testimonials, setTestimonials] = useState(FALLBACK_DATA.testimonials);
-  const [loading, setLoading] = useState(true);
+  const [header, setHeader] = useState(() => cachedInit?.header ? {
+    title: cachedInit.header.title || FALLBACK_DATA.header.title,
+  } : FALLBACK_DATA.header);
+  const [testimonials, setTestimonials] = useState(() => cachedInit?.testimonials?.length > 0 ? cachedInit.testimonials : FALLBACK_DATA.testimonials);
+  const [loading, setLoading] = useState(() => !cachedInit);
 
   // UI states
   const [index, setIndex] = useState(0);
 
-
-  // Fetch data from API
+  // Fetch data from API (cached across route changes)
   useEffect(() => {
-    const fetchTestimonialsData = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/v1/content/testimonials/public`);
-        const result = await res.json();
-
-        if (result.success && result.data) {
-          // Use API data with fallback
-          if (result.data.header) {
-            setHeader({
-              title: result.data.header.title || FALLBACK_DATA.header.title,
-            });
-          }
-
-          if (result.data.testimonials?.length > 0) {
-            setTestimonials(result.data.testimonials);
-          }
+    let active = true;
+    fetchCachedContent(apiUrl).then((data) => {
+      if (!active) return;
+      if (data) {
+        if (data.header) {
+          setHeader({ title: data.header.title || FALLBACK_DATA.header.title });
         }
-      } catch (err) {
-        console.error("Failed to fetch testimonials data, using fallback:", err);
-      } finally {
-        setLoading(false);
+        if (data.testimonials?.length > 0) setTestimonials(data.testimonials);
       }
-    };
-
-    fetchTestimonialsData();
-  }, []);
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [apiUrl]);
 
   useEffect(() => {
     if (loading || matchMedia("(prefers-reduced-motion: reduce)").matches) return;

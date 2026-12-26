@@ -1,12 +1,25 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiArrowLeft, FiArrowDown } from "react-icons/fi";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import JourneyStage3D from "./JourneyStage3D";
-import TejuPortrait3D from "./TejuPortrait3D";
+import { getTejuState } from "../../Utility/mediaRegistry";
 import "./leadershipJourney.css";
+
+// Lazy-load real-time WebGL components only when explicitly enabled (?render=webgl or user toggle)
+const JourneyStage3D = lazy(() => import("./JourneyStage3D"));
+const TejuPortrait3D = lazy(() => import("./TejuPortrait3D"));
+
+const PLATE_MAP = [
+  { id: 0, src: "/leadership-journey/renders/portrait_stage.webp" },
+  { id: 1, src: "/leadership-journey/renders/roots_hero.webp" },
+  { id: 2, src: "/leadership-journey/renders/workshop_1987.webp" },
+  { id: 3, src: "/leadership-journey/renders/modern_plant.webp" },
+  { id: 4, src: "/leadership-journey/renders/vision_2035.webp" },
+  { id: 5, src: "/leadership-journey/company/team_hq.webp" },
+  { id: 6, src: "/leadership-journey/renders/portrait_stage.webp" },
+];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,12 +61,29 @@ export default function TejuJourneyPage() {
   const rootRef = useRef(null);
   const progressRef = useRef(0);
   const progressBarRef = useRef(null);
-  const [activeChapter, setActiveChapter] = useState(0);
+  const tejuState = getTejuState();
+  const [render3D, setRender3D] = useState(() => {
+    try {
+      const mode = new URLSearchParams(window.location.search).get("render");
+      if (mode === "webgl") return true;
+      if (mode === "cinematic") return false;
+    } catch {}
+    return tejuState.mode === "webgl";
+  });
+  const [activeChapter, setActiveChapter] = useState(() => tejuState.activeChapter || 0);
   const [rootsLit, setRootsLit] = useState(0);
   const [visionValue, setVisionValue] = useState(0);
   const [mantraIndex, setMantraIndex] = useState(0);
   const [caps] = useState(() => detectCapabilities());
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  const toggle3DMode = useCallback(() => {
+    setRender3D((prev) => {
+      const next = !prev;
+      tejuState.mode = next ? "webgl" : "cinematic";
+      return next;
+    });
+  }, [tejuState]);
 
   // SEO & document metadata
   useEffect(() => {
@@ -86,8 +116,10 @@ export default function TejuJourneyPage() {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
       }
 
-      // Active chapter index
+      // Active chapter index (persisted across route navigation)
       const ch = Math.min(CHAPTERS.length - 1, Math.floor(p * CHAPTERS.length));
+      tejuState.progress = p;
+      tejuState.activeChapter = ch;
       setActiveChapter((prev) => (prev === ch ? prev : ch));
 
       // Chapter 2 node highlighting (Faridabad -> Mathura & Barsana -> Rudrapur)
@@ -192,14 +224,51 @@ export default function TejuJourneyPage() {
         <div ref={progressBarRef} className="tj-progress-fill" style={{ transform: "scaleX(0)" }} />
       </div>
 
-      {/* Single unified 3D documentary stage (with Blender WebP plate fallback) */}
-      <JourneyStage3D
-        activeChapter={activeChapter}
-        progressRef={progressRef}
-        webglOk={caps.ok}
-        reducedMotion={reducedMotion}
-        lowPower={caps.lowPower}
-      />
+      {/* Lightweight pre-rendered Blender WebP plates by default (zero WebGL overhead); optional WebGL 3D mode */}
+      {render3D && caps.ok && !reducedMotion ? (
+        <Suspense fallback={
+          <div className="tj-stage-wrap" aria-hidden="true">
+            <div className="tj-plate-stack">
+              {PLATE_MAP.map((plate) => (
+                <img
+                  key={plate.id}
+                  src={plate.src}
+                  alt=""
+                  loading={plate.id <= 1 ? "eager" : "lazy"}
+                  className={`tj-plate is-fallback ${activeChapter === plate.id ? "is-active" : ""}`}
+                />
+              ))}
+            </div>
+            <div className="tj-stage-vignette" />
+            <div className="tj-grain" />
+          </div>
+        }>
+          <JourneyStage3D
+            activeChapter={activeChapter}
+            progressRef={progressRef}
+            webglOk={caps.ok}
+            reducedMotion={reducedMotion}
+            lowPower={caps.lowPower}
+          />
+        </Suspense>
+      ) : (
+        <div className="tj-stage-wrap" aria-hidden="true">
+          <div className="tj-plate-stack">
+            {PLATE_MAP.map((plate) => (
+              <img
+                key={plate.id}
+                src={plate.src}
+                alt=""
+                decoding="async"
+                loading={plate.id <= 1 ? "eager" : "lazy"}
+                className={`tj-plate is-fallback ${activeChapter === plate.id ? "is-active" : ""}`}
+              />
+            ))}
+          </div>
+          <div className="tj-stage-vignette" />
+          <div className="tj-grain" />
+        </div>
+      )}
 
       {/* Minimal fixed top bar */}
       <header className="tj-topbar">
@@ -208,7 +277,18 @@ export default function TejuJourneyPage() {
           <span>Back to About Us</span>
         </button>
 
-        <div className="tj-brand-mark">
+        <div className="tj-brand-mark" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {caps.ok && !reducedMotion && (
+            <button
+              type="button"
+              onClick={toggle3DMode}
+              className="tj-back"
+              style={{ fontSize: 11, padding: "6px 12px" }}
+              title="Switch between pre-rendered cinematic plates and live WebGL 3D"
+            >
+              {render3D ? "Cinematic Plates" : "Live 3D"}
+            </button>
+          )}
           <span>Jai Hind Group</span>
           <img
             src="/leadership-journey/company/logo_jh.webp"
@@ -314,12 +394,35 @@ export default function TejuJourneyPage() {
                 </div>
               </div>
 
-              <TejuPortrait3D
-                progressRef={progressRef}
-                webglOk={caps.ok}
-                reducedMotion={reducedMotion}
-                variant="hero"
-              />
+              {render3D && caps.ok && !reducedMotion ? (
+                <Suspense fallback={
+                  <div className="tj-portrait-frame">
+                    <div className="tj-portrait-halo" aria-hidden="true" />
+                    <img
+                      src="/leadership-journey/textures/teju_hero_cutout.webp"
+                      alt="Teju Baghel, Managing Director of Jai Hind Group"
+                      className="tj-portrait-fallback"
+                    />
+                  </div>
+                }>
+                  <TejuPortrait3D
+                    progressRef={progressRef}
+                    webglOk={caps.ok}
+                    reducedMotion={reducedMotion}
+                    variant="hero"
+                  />
+                </Suspense>
+              ) : (
+                <div className="tj-portrait-frame">
+                  <div className="tj-portrait-halo" aria-hidden="true" />
+                  <img
+                    src="/leadership-journey/textures/teju_hero_cutout.webp"
+                    alt="Teju Baghel, Managing Director of Jai Hind Group"
+                    className="tj-portrait-fallback"
+                    decoding="async"
+                  />
+                </div>
+              )}
             </div>
           </div>
         </article>
@@ -567,12 +670,35 @@ export default function TejuJourneyPage() {
                 </button>
               </div>
 
-              <TejuPortrait3D
-                progressRef={progressRef}
-                webglOk={caps.ok}
-                reducedMotion={reducedMotion}
-                variant="finale"
-              />
+              {render3D && caps.ok && !reducedMotion ? (
+                <Suspense fallback={
+                  <div className="tj-portrait-frame">
+                    <div className="tj-portrait-halo" aria-hidden="true" />
+                    <img
+                      src="/leadership-journey/textures/teju_hero_cutout.webp"
+                      alt="Teju Baghel, Managing Director of Jai Hind Group"
+                      className="tj-portrait-fallback"
+                    />
+                  </div>
+                }>
+                  <TejuPortrait3D
+                    progressRef={progressRef}
+                    webglOk={caps.ok}
+                    reducedMotion={reducedMotion}
+                    variant="finale"
+                  />
+                </Suspense>
+              ) : (
+                <div className="tj-portrait-frame">
+                  <div className="tj-portrait-halo" aria-hidden="true" />
+                  <img
+                    src="/leadership-journey/textures/teju_hero_cutout.webp"
+                    alt="Teju Baghel, Managing Director of Jai Hind Group"
+                    className="tj-portrait-fallback"
+                    decoding="async"
+                  />
+                </div>
+              )}
             </div>
           </div>
         </article>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Routes, Route, Navigate, useNavigationType, useLocation } from "react-router-dom";
 
+import { saveScrollPosition, getSavedScrollPosition } from "./Utility/mediaRegistry.js";
 import { login } from "./Redux/authSlice.js";
 import { ProtectedRoutes } from "./Utility/ProtectedRoute";
 import { usePageTracking } from "./Utility/useAnalytics.js";
@@ -59,9 +60,33 @@ function App() {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigation = useNavigationType();
+  // Track & restore scroll positions reliably across client-side & back/forward navigation.
   useEffect(() => {
-    if (navigation !== "POP" && !location.hash) window.scrollTo(0, 0);
-  }, [location.key, location.hash, navigation]);
+    const path = location.pathname;
+    if (navigation === "POP") {
+      const savedY = getSavedScrollPosition(path);
+      if (savedY !== null) {
+        requestAnimationFrame(() => window.scrollTo(0, savedY));
+      }
+    } else if (!location.hash) {
+      window.scrollTo(0, 0);
+    }
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        saveScrollPosition(path, window.scrollY);
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      saveScrollPosition(path, window.scrollY);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [location.key, location.pathname, location.hash, navigation]);
 
 
   // Update canonical URL on every route change

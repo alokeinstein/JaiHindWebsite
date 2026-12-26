@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaTimes } from "react-icons/fa";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -37,9 +38,15 @@ const FALLBACK_DATA = {
 
 export default function EventsPage() {
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [images, setImages] = useState(FALLBACK_DATA.gallery);
-    const [loading, setLoading] = useState(true);
+    const apiUrl = `${BASE_URL}/api/v1/content/events/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
+    const [header, setHeader] = useState(() => cachedInit ? {
+        title: cachedInit.header?.title || FALLBACK_DATA.header.title,
+        description: cachedInit.header?.description || FALLBACK_DATA.header.description,
+    } : FALLBACK_DATA.header);
+    const [images, setImages] = useState(() => cachedInit?.gallery?.length > 0 ? [...cachedInit.gallery].reverse() : FALLBACK_DATA.gallery);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     // Modal state
     const [selectedImage, setSelectedImage] = useState(null);
@@ -49,36 +56,22 @@ export default function EventsPage() {
         document.title = "Our Events | Jai Hind Auto Industries";
     }, []);
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchEventsData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/events/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback for each field
-                    setHeader({
-                        title: result.data.header?.title || FALLBACK_DATA.header.title,
-                        description: result.data.header?.description || FALLBACK_DATA.header.description,
-                    });
-
-                    setImages(
-                        result.data.gallery?.length > 0
-                            ? [...result.data.gallery].reverse()
-                            : FALLBACK_DATA.gallery
-                    );
-                }
-            } catch (err) {
-                console.error("Failed to fetch events data, using fallback:", err);
-                // Fallback data is already set as initial state
-            } finally {
-                setLoading(false);
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                setHeader({
+                    title: data.header?.title || FALLBACK_DATA.header.title,
+                    description: data.header?.description || FALLBACK_DATA.header.description,
+                });
+                setImages(data.gallery?.length > 0 ? [...data.gallery].reverse() : FALLBACK_DATA.gallery);
             }
-        };
-
-        fetchEventsData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Loading state
     if (loading) {

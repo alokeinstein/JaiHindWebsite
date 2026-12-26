@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { FiArrowLeft, FiArrowRight, FiArrowDown, FiList, FiPlus } from "react-icons/fi";
 import { ease, useScene } from "../useScene";
+import { getCoreState } from "../../Utility/mediaRegistry";
 import "./exhibition.css";
 
 const Inspection = lazy(() => import("../Inspection"));
@@ -81,7 +82,8 @@ function Exhibit({ machine, backup, index, inspect }) {
 }
 
 export default function Exhibition({header,equipment,fallback}) {
-  const [current,setCurrent] = useState(0);
+  const coreState = getCoreState();
+  const [current,setCurrent] = useState(() => coreState.currentMachine || 0);
   const [focused, setFocused] = useState(false);
   const [inspection,inspect] = useState(null);
   const count = equipment.length;
@@ -93,6 +95,7 @@ export default function Exhibition({header,equipment,fallback}) {
     const phase = time-base;
     const mix = base===last ? 0 : ease((phase-.68)/.32);
     const active = base + Number(mix>=.5);
+    coreState.currentMachine = active;
     setCurrent(active);
     setFocused(phase>=.4 && phase<.73);
     const panels = stage.querySelector(".machine-track").children;

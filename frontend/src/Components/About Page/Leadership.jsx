@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import TejuEntryCard from "../LeadershipJourney/TejuEntryCard";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -57,53 +58,42 @@ const FALLBACK_DATA = {
 };
 
 export default function Leadership() {
+    const apiUrl = `${BASE_URL}/api/v1/content/leadership/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [mainLeaders, setMainLeaders] = useState(FALLBACK_DATA.mainLeaders);
-    const [coreManagement, setCoreManagement] = useState(FALLBACK_DATA.coreManagement);
-    const [loading, setLoading] = useState(true);
+    const [header, setHeader] = useState(() => cachedInit ? {
+        title: cachedInit.header?.title || FALLBACK_DATA.header.title,
+    } : FALLBACK_DATA.header);
+    const [mainLeaders, setMainLeaders] = useState(() => cachedInit?.mainLeaders?.length > 0 ? cachedInit.mainLeaders : FALLBACK_DATA.mainLeaders);
+    const [coreManagement, setCoreManagement] = useState(() => cachedInit ? {
+        title: cachedInit.coreManagement?.title || FALLBACK_DATA.coreManagement.title,
+        team: cachedInit.coreManagement?.team?.length > 0 ? cachedInit.coreManagement.team : FALLBACK_DATA.coreManagement.team,
+    } : FALLBACK_DATA.coreManagement);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     // Set page title
     useEffect(() => {
         document.title = "Our Leadership | Jai Hind Auto Industries";
     }, []);
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchLeadershipData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/leadership/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback for each field
-                    setHeader({
-                        title: result.data.header?.title || FALLBACK_DATA.header.title,
-                    });
-
-                    setMainLeaders(
-                        result.data.mainLeaders?.length > 0
-                            ? result.data.mainLeaders
-                            : FALLBACK_DATA.mainLeaders
-                    );
-
-                    setCoreManagement({
-                        title: result.data.coreManagement?.title || FALLBACK_DATA.coreManagement.title,
-                        team: result.data.coreManagement?.team?.length > 0
-                            ? result.data.coreManagement.team
-                            : FALLBACK_DATA.coreManagement.team,
-                    });
-                }
-            } catch (err) {
-                console.error("Failed to fetch leadership data, using fallback:", err);
-                // Fallback data is already set as initial state
-            } finally {
-                setLoading(false);
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                setHeader({ title: data.header?.title || FALLBACK_DATA.header.title });
+                setMainLeaders(data.mainLeaders?.length > 0 ? data.mainLeaders : FALLBACK_DATA.mainLeaders);
+                setCoreManagement({
+                    title: data.coreManagement?.title || FALLBACK_DATA.coreManagement.title,
+                    team: data.coreManagement?.team?.length > 0 ? data.coreManagement.team : FALLBACK_DATA.coreManagement.team,
+                });
             }
-        };
-
-        fetchLeadershipData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Loading state
     if (loading) {

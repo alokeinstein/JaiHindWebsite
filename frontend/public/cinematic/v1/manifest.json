@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "strategy": "all-intra-video",
+  "frames": 180,
+  "fps": 30,
+  "durationSec": 6,
+  "poster": "/cinematic/v1/poster_720p.webp",
+  "posterHD": "/cinematic/v1/poster_1080p.webp",
+  "tiers": {
+    "480p": {
+      "width": 854,
+      "height": 480,
+      "mp4": "/cinematic/v1/video/campus_480p.mp4",
+      "webm": "/cinematic/v1/video/campus_480p.webm",
+      "mp4MB": 2.89,
+      "webmMB": 3.34
+    },
+    "720p": {
+      "width": 1280,
+      "height": 720,
+      "mp4": "/cinematic/v1/video/campus_720p.mp4",
+      "webm": "/cinematic/v1/video/campus_720p.webm",
+      "mp4MB": 6.20,
+      "webmMB": 6.91
+    },
+    "1080p": {
+      "width": 1920,
+      "height": 1080,
+      "mp4": "/cinematic/v1/video/campus_1080p.mp4",
+      "webm": "/cinematic/v1/video/campus_1080p.webm",
+      "mp4MB": 12.75,
+      "webmMB": 15.00
+    }
+  }
+}

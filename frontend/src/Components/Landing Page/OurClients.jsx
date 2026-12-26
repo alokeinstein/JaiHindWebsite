@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -25,45 +26,41 @@ const FALLBACK_DATA = {
 };
 
 const OurClient = () => {
+  const apiUrl = `${BASE_URL}/api/v1/content/our-clients/public`;
+  const cachedInit = getCachedContent(apiUrl)?.data;
+
   // Data states
-  const [header, setHeader] = useState(FALLBACK_DATA.header);
-  const [logos, setLogos] = useState(FALLBACK_DATA.logos);
-  const [loading, setLoading] = useState(true);
+  const [header, setHeader] = useState(() => cachedInit?.header ? {
+    title: cachedInit.header.title || FALLBACK_DATA.header.title,
+    subtitle: cachedInit.header.subtitle || FALLBACK_DATA.header.subtitle,
+    backgroundImage: cachedInit.header.backgroundImage || FALLBACK_DATA.header.backgroundImage,
+  } : FALLBACK_DATA.header);
+  const [logos, setLogos] = useState(() => cachedInit?.logos?.length > 0 ? cachedInit.logos : FALLBACK_DATA.logos);
+  const [loading, setLoading] = useState(() => !cachedInit);
 
   // UI states
   const [paused, setPaused] = useState(false);
   const sectionRef = useRef(null);
 
-  // Fetch data from API
+  // Fetch data from API (cached across route changes)
   useEffect(() => {
-    const fetchOurClientsData = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/v1/content/our-clients/public`);
-        const result = await res.json();
-
-        if (result.success && result.data) {
-          // Use API data with fallback
-          if (result.data.header) {
-            setHeader({
-              title: result.data.header.title || FALLBACK_DATA.header.title,
-              subtitle: result.data.header.subtitle || FALLBACK_DATA.header.subtitle,
-              backgroundImage: result.data.header.backgroundImage || FALLBACK_DATA.header.backgroundImage,
-            });
-          }
-
-          if (result.data.logos?.length > 0) {
-            setLogos(result.data.logos);
-          }
+    let active = true;
+    fetchCachedContent(apiUrl).then((data) => {
+      if (!active) return;
+      if (data) {
+        if (data.header) {
+          setHeader({
+            title: data.header.title || FALLBACK_DATA.header.title,
+            subtitle: data.header.subtitle || FALLBACK_DATA.header.subtitle,
+            backgroundImage: data.header.backgroundImage || FALLBACK_DATA.header.backgroundImage,
+          });
         }
-      } catch (err) {
-        console.error("Failed to fetch our clients data, using fallback:", err);
-      } finally {
-        setLoading(false);
+        if (data.logos?.length > 0) setLogos(data.logos);
       }
-    };
-
-    fetchOurClientsData();
-  }, []);
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [apiUrl]);
 
   // Loading state
   if (loading) {
