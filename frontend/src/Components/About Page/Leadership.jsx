@@ -17,7 +17,7 @@ const FALLBACK_DATA = {
             role: "Chairman",
             description: `The Jai Hind Group's mission and vision is to pursue excellence, improving the quality of life and driving sustainability based on the Spirit of Three Loves — a dedication to people, one's country, and a passion for work. We have been taking steps in our sustainability journey to improve our efforts, both in terms of scope and quality of reporting.
             The ACMA–UNIDO initiative continues to support our mission, stepping up our approach towards safety, health, and a joyful workplace to promote employees' physical, emotional, and social well-being. We aspire to become essential to every stakeholder by contributing to a better tomorrow.`,
-            imageUrl: "https://ik.imagekit.io/jaihind/Leadership/oxsjq9keqazuxfts4gez.webp",
+            imageUrl: "https://ik.imagekit.io/jaihind/Leadership/1775791771261-123_cy99i4U5_.jpeg",
             layoutDirection: "left",
         },
         {
@@ -26,7 +26,7 @@ const FALLBACK_DATA = {
             role: "Chief Managing Director",
             description: `Our leadership team believes in empowering every individual with innovation, integrity, and a commitment to sustainable growth. With decades of combined experience, they lead by example — nurturing collaboration and driving meaningful progress across all verticals of our business.
             Our employees are the bedrock of our success and we continue to focus and invest in them so that their talent and passion can constantly drive Jai Hind Group to become a stronger and more responsive organization.`,
-            imageUrl: "https://ik.imagekit.io/jaihind/Leadership/fi52jh83okq5qmlkxwth.webp",
+            imageUrl: "https://ik.imagekit.io/jaihind/Leadership/1776315192414-chatten_hqtA8KNk6.png",
             layoutDirection: "right",
         },
         {

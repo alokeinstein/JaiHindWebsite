@@ -155,7 +155,17 @@ export default function CampusHeroCinematic({
     let inView = true;
     let lastDrawTs = performance.now();
     let seeking = false;
+    let seekTimer = 0;
+    let seekStartedAt = 0;
+    let seekCount = 0;
+    let totalSeekMs = 0;
+    let lastSeekMs = 0;
+    let maxSeekMs = 0;
+    let presentedVideoFrames = 0;
+    let rvfcId = 0;
     let pendingSeekTime = null;
+    let videoWaiting = false;
+    let firstFrameShown = false;
     let lastLoadedImg = null;
     let manifest = campusState.preloadedManifest;
     let activeTier = null;
@@ -306,28 +316,92 @@ export default function CampusHeroCinematic({
       else setTimeout(step, 120);
     };
 
+    const revealVideo = (el) => {
+      if (!el || firstFrameShown) return;
+      firstFrameShown = true;
+      el.classList.add("is-visible");
+    };
+
+    const scheduleRvfc = (el) => {
+      if (!el || typeof el.requestVideoFrameCallback !== "function") return;
+      const onFrame = () => {
+        if (disposed || el !== videoEl) return;
+        presentedVideoFrames++;
+        revealVideo(el);
+        rvfcId = el.requestVideoFrameCallback(onFrame);
+      };
+      rvfcId = el.requestVideoFrameCallback(onFrame);
+    };
+
+    const clearSeekTimer = () => {
+      if (seekTimer) {
+        clearTimeout(seekTimer);
+        seekTimer = 0;
+      }
+    };
+
     const syncVideoTime = (timeSec) => {
-      if (!videoEl || !Number.isFinite(timeSec)) return;
-      const clamped = Math.max(0, Math.min(Math.max(0, (videoEl.duration || durationSec) - 0.001), timeSec));
-      if (Math.abs(videoEl.currentTime - clamped) < 0.008) return;
-      if (seeking) {
+      if (!videoEl || !Number.isFinite(timeSec) || videoEl.readyState < 1) return;
+      const maxTime = Math.max(0, (videoEl.duration || durationSec) - 0.004);
+      const clamped = Math.max(0, Math.min(maxTime, timeSec));
+      if (Math.abs(videoEl.currentTime - clamped) < 0.012) return;
+      if (seeking || videoEl.seeking) {
         pendingSeekTime = clamped;
         return;
       }
       seeking = true;
+      seekStartedAt = performance.now();
+      clearSeekTimer();
+      // Safety guard in case a browser drops a seeked event during backgrounding/tab switch
+      seekTimer = window.setTimeout(() => {
+        seeking = false;
+        seekTimer = 0;
+        if (pendingSeekTime !== null) {
+          const next = pendingSeekTime;
+          pendingSeekTime = null;
+          syncVideoTime(next);
+        }
+      }, 280);
       try {
         videoEl.currentTime = clamped;
       } catch {
+        clearSeekTimer();
         seeking = false;
       }
     };
 
     const onSeeked = () => {
+      clearSeekTimer();
+      if (seekStartedAt > 0) {
+        const ms = performance.now() - seekStartedAt;
+        seekStartedAt = 0;
+        seekCount++;
+        lastSeekMs = +ms.toFixed(2);
+        totalSeekMs += ms;
+        if (ms > maxSeekMs) maxSeekMs = ms;
+      }
+      if (videoEl && typeof videoEl.requestVideoFrameCallback !== "function") {
+        presentedVideoFrames++;
+      }
+      revealVideo(videoEl);
       seeking = false;
       if (pendingSeekTime !== null) {
         const next = pendingSeekTime;
         pendingSeekTime = null;
         syncVideoTime(next);
+      }
+    };
+
+    const onWaiting = () => { videoWaiting = true; };
+    const onCanPlay = () => { videoWaiting = false; };
+    const onLoadedMeta = () => {
+      if (videoEl && !videoEl.paused) videoEl.pause();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden && videoEl) {
+        videoEl.pause();
+        pendingSeekTime = null;
       }
     };
 
@@ -338,19 +412,24 @@ export default function CampusHeroCinematic({
     };
 
     const onScroll = () => {
-      if (!inView) return;
+      if (!inView || document.hidden) return;
       targetProgressRef.current = computeScrollProgress();
     };
 
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting;
+        if (!inView && videoEl) {
+          videoEl.pause();
+          pendingSeekTime = null;
+        }
       },
       { rootMargin: "150px" }
     );
     io.observe(runway);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resizeCanvas);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     // Re-attach any already-initialized shared video element synchronously to avoid flicker!
     if (playback === "video" && campusState.videoEl && videoHostRef.current) {
@@ -359,6 +438,7 @@ export default function CampusHeroCinematic({
         videoHostRef.current.appendChild(videoEl);
       }
       if (videoEl.readyState >= 2) {
+        revealVideo(videoEl);
         setIsReady(true);
         setLoadPct(100);
       }
@@ -393,13 +473,26 @@ export default function CampusHeroCinematic({
           if (campusState.videoEl && campusState.videoSrc === chosenSrc) {
             videoEl = campusState.videoEl;
           } else {
+            if (campusState.videoEl) {
+              try {
+                campusState.videoEl.pause();
+                campusState.videoEl.remove();
+              } catch {}
+            }
             videoEl = document.createElement("video");
             videoEl.muted = true;
+            videoEl.defaultMuted = true;
             videoEl.playsInline = true;
+            videoEl.controls = false;
+            videoEl.autoplay = false;
+            videoEl.disableRemotePlayback = true;
+            videoEl.setAttribute("muted", "");
+            videoEl.setAttribute("playsinline", "");
+            videoEl.setAttribute("webkit-playsinline", "");
             videoEl.preload = "auto";
-            videoEl.crossOrigin = "anonymous";
             videoEl.className = "jh3d-cinematic-video";
-            videoEl.poster = manifest.poster || "/cinematic/v1/poster_720p.webp";
+            // Deliberately do NOT set videoEl.poster to avoid a duplicate network request;
+            // the visible <img className="jh3d-poster" /> sits directly behind the video until frame 0 fades in.
             videoEl.src = chosenSrc;
             videoEl.load();
             campusState.videoEl = videoEl;
@@ -407,13 +500,22 @@ export default function CampusHeroCinematic({
           }
 
           videoEl.addEventListener("seeked", onSeeked);
+          videoEl.addEventListener("waiting", onWaiting);
+          videoEl.addEventListener("canplay", onCanPlay);
+          videoEl.addEventListener("loadedmetadata", onLoadedMeta);
           if (videoHostRef.current && videoEl.parentNode !== videoHostRef.current) {
             videoHostRef.current.appendChild(videoEl);
           }
+          scheduleRvfc(videoEl);
 
           const markVideoReady = () => {
             if (disposed) return;
-            syncVideoTime((campusState.progress || 0) * durationSec);
+            if (!videoEl.paused) videoEl.pause();
+            const initialP = computeScrollProgress();
+            targetProgressRef.current = initialP;
+            progressRef.current = initialP;
+            syncVideoTime(initialP * durationSec);
+            revealVideo(videoEl);
             campusState.ready = true;
             campusState.mode = "cinematic-video";
             setLoadPct(100);
@@ -503,7 +605,7 @@ export default function CampusHeroCinematic({
       const fIdx = Math.min(totalFrames - 1, Math.max(0, Math.round(p * (totalFrames - 1))));
 
       if (playback === "video") {
-        if (!resting || fIdx !== lastFrameRef.current) {
+        if (fIdx !== lastFrameRef.current || (!resting && Math.abs(targetProgressRef.current - progressRef.current) > 0.002)) {
           lastFrameRef.current = fIdx;
           syncVideoTime(p * durationSec);
           framesDrawn++;
@@ -550,30 +652,61 @@ export default function CampusHeroCinematic({
       }
 
       if (showMetrics) {
+        let bufferedPct = 0;
+        let droppedFrames = 0;
+        if (videoEl) {
+          const dur = videoEl.duration || durationSec;
+          if (dur > 0 && videoEl.buffered?.length) {
+            bufferedPct = +(Math.min(1, videoEl.buffered.end(videoEl.buffered.length - 1) / dur) * 100).toFixed(1);
+          }
+          if (typeof videoEl.getVideoPlaybackQuality === "function") {
+            droppedFrames = videoEl.getVideoPlaybackQuality().droppedVideoFrames || 0;
+          }
+        }
         window.cinematicStats = {
           mode: playback === "video" ? "cinematic-video" : "cinematic-sequence",
           tier: activeTier || campusState.tier,
           p: +p.toFixed(4),
           frameIdx: fIdx,
-          framesDrawn,
+          presentedVideoFrames,
+          seekCount,
+          lastSeekMs,
+          avgSeekMs: seekCount ? +(totalSeekMs / seekCount).toFixed(2) : 0,
+          maxSeekMs: +maxSeekMs.toFixed(2),
+          bufferedPct,
+          videoWaiting,
+          droppedFrames,
+          videoPaused: videoEl ? videoEl.paused : null,
           videoTime: videoEl ? +videoEl.currentTime.toFixed(3) : null,
           videoReadyState: videoEl ? videoEl.readyState : null,
+          videoResolution: videoEl ? `${videoEl.videoWidth}x${videoEl.videoHeight}` : null,
+          videoSrc: videoEl ? videoEl.currentSrc : null,
           ...getDecodedStats(),
         };
       }
     };
 
-    targetProgressRef.current = computeScrollProgress();
+    const initialScrollP = computeScrollProgress();
+    targetProgressRef.current = initialScrollP;
+    progressRef.current = initialScrollP;
     rafId = requestAnimationFrame(tick);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      clearSeekTimer();
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resizeCanvas);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (videoEl) {
+        if (rvfcId && typeof videoEl.cancelVideoFrameCallback === "function") {
+          try { videoEl.cancelVideoFrameCallback(rvfcId); } catch {}
+        }
         videoEl.removeEventListener("seeked", onSeeked);
+        videoEl.removeEventListener("waiting", onWaiting);
+        videoEl.removeEventListener("canplay", onCanPlay);
+        videoEl.removeEventListener("loadedmetadata", onLoadedMeta);
         videoEl.pause();
         // Keep shared videoEl detached in registry for zero-reload reuse across navigation!
         if (videoHostRef.current && videoEl.parentNode === videoHostRef.current) {
