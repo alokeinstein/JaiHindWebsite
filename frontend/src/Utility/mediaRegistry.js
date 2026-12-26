@@ -83,10 +83,13 @@ export function applyDeviceMemoryBudget() {
 export function selectQualityTier(manifest) {
   if (typeof window === "undefined") return "720p";
 
-  // Allow explicit QA override: ?quality=480p|720p|1080p
+  // Allow explicit QA override: ?quality=480p|720p|1080p (persisted across SPA navigation)
   try {
     const q = new URLSearchParams(window.location.search).get("quality");
-    if (q && manifest?.tiers?.[q]) return q;
+    if (q && manifest?.tiers?.[q]) {
+      registry.campus.tier = q;
+      return q;
+    }
   } catch {
     // ignore
   }
