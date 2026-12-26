@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { HiArrowRight } from "react-icons/hi";
 
 const Inspection = lazy(() => import("../Inspection"));
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -70,43 +71,39 @@ const FALLBACK_DATA = {
 };
 
 export default function ProductsSection() {
+    const apiUrl = `${BASE_URL}/api/v1/content/landing-products/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [divisions, setDivisions] = useState(FALLBACK_DATA.divisions);
+    const [header, setHeader] = useState(() => cachedInit?.header ? {
+        subtitle: cachedInit.header.subtitle || FALLBACK_DATA.header.subtitle,
+        title: cachedInit.header.title || FALLBACK_DATA.header.title,
+    } : FALLBACK_DATA.header);
+    const [divisions, setDivisions] = useState(() => cachedInit?.divisions?.length > 0 ? cachedInit.divisions : FALLBACK_DATA.divisions);
 
     // UI states
-    const [activeTab, setActiveTab] = useState(FALLBACK_DATA.divisions[0].id);
+    const [activeTab, setActiveTab] = useState(() => (cachedInit?.divisions?.[0]?.id) ?? FALLBACK_DATA.divisions[0].id);
 
     const Navigate = useNavigate();
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchLandingProductsData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/landing-products/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback
-                    if (result.data.header) {
-                        setHeader({
-                            subtitle: result.data.header.subtitle || FALLBACK_DATA.header.subtitle,
-                            title: result.data.header.title || FALLBACK_DATA.header.title,
-                        });
-                    }
-
-                    if (result.data.divisions?.length > 0) {
-                        setDivisions(result.data.divisions);
-                        setActiveTab(result.data.divisions[0].id);
-                    }
-                }
-            } catch (err) {
-                console.error("Failed to fetch landing products data, using fallback:", err);
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active || !data) return;
+            if (data.header) {
+                setHeader({
+                    subtitle: data.header.subtitle || FALLBACK_DATA.header.subtitle,
+                    title: data.header.title || FALLBACK_DATA.header.title,
+                });
             }
-        };
-
-        fetchLandingProductsData();
-    }, []);
+            if (data.divisions?.length > 0) {
+                setDivisions(data.divisions);
+                setActiveTab((prev) => data.divisions.some(d => d.id === prev) ? prev : data.divisions[0].id);
+            }
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     const [index, select] = useState(0);
     const [open, show] = useState(false);

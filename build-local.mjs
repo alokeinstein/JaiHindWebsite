@@ -18,6 +18,10 @@ const journeySrc = path.join(source,'public','leadership-journey')
 if (fs.existsSync(journeySrc)) {
   fs.cpSync(journeySrc, 'public/leadership-journey', {recursive:true})
 }
+const cinematicSrc = path.join(source,'public','cinematic')
+if (fs.existsSync(cinematicSrc)) {
+  fs.cpSync(cinematicSrc, 'public/cinematic', {recursive:true})
+}
 for(const file of ['index.html',...fs.readdirSync('src',{recursive:true}).map(x=>'src/'+x)]) {
   if (!/\.(jsx?|css|html)$/.test(file)) continue
   const code=fs.readFileSync(file,'utf8')

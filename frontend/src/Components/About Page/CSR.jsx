@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -40,12 +41,18 @@ const FALLBACK_DATA = {
 };
 
 export default function CSRPage() {
+    const apiUrl = `${BASE_URL}/api/v1/content/csr-page/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [bannerImages, setBannerImages] = useState(FALLBACK_DATA.bannerImages);
-    const [initiatives, setInitiatives] = useState(FALLBACK_DATA.initiatives);
-    const [closingStatement, setClosingStatement] = useState(FALLBACK_DATA.closingStatement);
-    const [loading, setLoading] = useState(true);
+    const [header, setHeader] = useState(() => cachedInit ? {
+        title: cachedInit.header?.title || FALLBACK_DATA.header.title,
+        description: cachedInit.header?.description || FALLBACK_DATA.header.description,
+    } : FALLBACK_DATA.header);
+    const [bannerImages, setBannerImages] = useState(() => cachedInit?.bannerImages?.length > 0 ? cachedInit.bannerImages : FALLBACK_DATA.bannerImages);
+    const [initiatives, setInitiatives] = useState(() => cachedInit?.initiatives?.length > 0 ? cachedInit.initiatives : FALLBACK_DATA.initiatives);
+    const [closingStatement, setClosingStatement] = useState(() => cachedInit?.closingStatement || FALLBACK_DATA.closingStatement);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     // Slider state
     const [bannerIndex, setBannerIndex] = useState(0);
@@ -55,46 +62,24 @@ export default function CSRPage() {
         document.title = "CSR | Jai Hind Auto Industries";
     }, []);
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchCSRData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/csr-page/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback for each field
-                    setHeader({
-                        title: result.data.header?.title || FALLBACK_DATA.header.title,
-                        description: result.data.header?.description || FALLBACK_DATA.header.description,
-                    });
-
-                    setBannerImages(
-                        result.data.bannerImages?.length > 0
-                            ? result.data.bannerImages
-                            : FALLBACK_DATA.bannerImages
-                    );
-
-                    setInitiatives(
-                        result.data.initiatives?.length > 0
-                            ? result.data.initiatives
-                            : FALLBACK_DATA.initiatives
-                    );
-
-                    setClosingStatement(
-                        result.data.closingStatement || FALLBACK_DATA.closingStatement
-                    );
-                }
-            } catch (err) {
-                console.error("Failed to fetch CSR data, using fallback:", err);
-                // Fallback data is already set as initial state
-            } finally {
-                setLoading(false);
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                setHeader({
+                    title: data.header?.title || FALLBACK_DATA.header.title,
+                    description: data.header?.description || FALLBACK_DATA.header.description,
+                });
+                setBannerImages(data.bannerImages?.length > 0 ? data.bannerImages : FALLBACK_DATA.bannerImages);
+                setInitiatives(data.initiatives?.length > 0 ? data.initiatives : FALLBACK_DATA.initiatives);
+                setClosingStatement(data.closingStatement || FALLBACK_DATA.closingStatement);
             }
-        };
-
-        fetchCSRData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Auto-slide effect
     useEffect(() => {

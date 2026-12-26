@@ -3,6 +3,7 @@ import Exhibition from "./Exhibition";
 import Header from "../Header";
 import Footer from "../Footer";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -112,46 +113,38 @@ const FALLBACK_DATA = {
 };
 
 export default function OurCore() {
+    const apiUrl = `${BASE_URL}/api/v1/content/our-core/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [equipment, setEquipment] = useState(FALLBACK_DATA.equipment);
-    const [loading, setLoading] = useState(true);
+    const [header, setHeader] = useState(() => cachedInit ? {
+        title: cachedInit.header?.title || FALLBACK_DATA.header.title,
+        description: cachedInit.header?.description || FALLBACK_DATA.header.description,
+    } : FALLBACK_DATA.header);
+    const [equipment, setEquipment] = useState(() => cachedInit?.equipment?.length > 0 ? cachedInit.equipment : FALLBACK_DATA.equipment);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     // Set page title
     useEffect(() => {
         document.title = "Our Core | Jai Hind Auto Industries";
     }, []);
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchOurCoreData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/our-core/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback for each field
-                    setHeader({
-                        title: result.data.header?.title || FALLBACK_DATA.header.title,
-                        description: result.data.header?.description || FALLBACK_DATA.header.description,
-                    });
-
-                    setEquipment(
-                        result.data.equipment?.length > 0
-                            ? result.data.equipment
-                            : FALLBACK_DATA.equipment
-                    );
-                }
-            } catch (err) {
-                console.error("Failed to fetch our core data, using fallback:", err);
-                // Fallback data is already set as initial state
-            } finally {
-                setLoading(false);
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                setHeader({
+                    title: data.header?.title || FALLBACK_DATA.header.title,
+                    description: data.header?.description || FALLBACK_DATA.header.description,
+                });
+                setEquipment(data.equipment?.length > 0 ? data.equipment : FALLBACK_DATA.equipment);
             }
-        };
-
-        fetchOurCoreData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     return (
         <>

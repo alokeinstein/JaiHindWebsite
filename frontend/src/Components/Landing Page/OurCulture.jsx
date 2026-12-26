@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { HiArrowRight } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -17,39 +18,43 @@ const FALLBACK_DATA = {
 };
 
 export default function OurCulture() {
+    const apiUrl = `${BASE_URL}/api/v1/content/our-culture/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data state
-    const [data, setData] = useState(FALLBACK_DATA);
-    const [loading, setLoading] = useState(true);
+    const [data, setData] = useState(() => cachedInit ? {
+        title: cachedInit.title || FALLBACK_DATA.title,
+        companyName: cachedInit.companyName || FALLBACK_DATA.companyName,
+        mainParagraph: cachedInit.mainParagraph || FALLBACK_DATA.mainParagraph,
+        secondaryParagraph: cachedInit.secondaryParagraph || FALLBACK_DATA.secondaryParagraph,
+        buttonText: cachedInit.buttonText || FALLBACK_DATA.buttonText,
+        buttonLink: cachedInit.buttonLink || FALLBACK_DATA.buttonLink,
+        image: cachedInit.image || FALLBACK_DATA.image,
+    } : FALLBACK_DATA);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     const Navigate = useNavigate();
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchOurCultureData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/our-culture/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    setData({
-                        title: result.data.title || FALLBACK_DATA.title,
-                        companyName: result.data.companyName || FALLBACK_DATA.companyName,
-                        mainParagraph: result.data.mainParagraph || FALLBACK_DATA.mainParagraph,
-                        secondaryParagraph: result.data.secondaryParagraph || FALLBACK_DATA.secondaryParagraph,
-                        buttonText: result.data.buttonText || FALLBACK_DATA.buttonText,
-                        buttonLink: result.data.buttonLink || FALLBACK_DATA.buttonLink,
-                        image: result.data.image || FALLBACK_DATA.image,
-                    });
-                }
-            } catch (err) {
-                console.error("Failed to fetch our culture data, using fallback:", err);
-            } finally {
-                setLoading(false);
+        let active = true;
+        fetchCachedContent(apiUrl).then((resData) => {
+            if (!active) return;
+            if (resData) {
+                setData({
+                    title: resData.title || FALLBACK_DATA.title,
+                    companyName: resData.companyName || FALLBACK_DATA.companyName,
+                    mainParagraph: resData.mainParagraph || FALLBACK_DATA.mainParagraph,
+                    secondaryParagraph: resData.secondaryParagraph || FALLBACK_DATA.secondaryParagraph,
+                    buttonText: resData.buttonText || FALLBACK_DATA.buttonText,
+                    buttonLink: resData.buttonLink || FALLBACK_DATA.buttonLink,
+                    image: resData.image || FALLBACK_DATA.image,
+                });
             }
-        };
-
-        fetchOurCultureData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Loading state
     if (loading) {

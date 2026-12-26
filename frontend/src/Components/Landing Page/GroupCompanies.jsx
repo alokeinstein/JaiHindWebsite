@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { HiArrowRight } from "react-icons/hi";
 import { FiMapPin } from "react-icons/fi";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -81,11 +82,19 @@ const Counter = ({ target, suffix = "", trigger }) => {
 };
 
 export default function GroupCompanies() {
+  const apiUrl = `${BASE_URL}/api/v1/content/group-companies/public`;
+  const cachedInit = getCachedContent(apiUrl)?.data;
+
   // Data states
-  const [header, setHeader] = useState(FALLBACK_DATA.header);
-  const [plants, setPlants] = useState(FALLBACK_DATA.plants);
-  const [stats, setStats] = useState(FALLBACK_DATA.stats);
-  const [loading, setLoading] = useState(true);
+  const [header, setHeader] = useState(() => cachedInit?.header ? {
+    title: cachedInit.header.title || FALLBACK_DATA.header.title,
+    highlightedTitle: cachedInit.header.highlightedTitle || FALLBACK_DATA.header.highlightedTitle,
+    description: cachedInit.header.description || FALLBACK_DATA.header.description,
+    buttonText: cachedInit.header.buttonText || FALLBACK_DATA.header.buttonText,
+  } : FALLBACK_DATA.header);
+  const [plants, setPlants] = useState(() => cachedInit?.plants?.length > 0 ? cachedInit.plants : FALLBACK_DATA.plants);
+  const [stats, setStats] = useState(() => cachedInit?.stats?.length > 0 ? cachedInit.stats : FALLBACK_DATA.stats);
+  const [loading, setLoading] = useState(() => !cachedInit);
 
   // Slider state
   const [index, setIndex] = useState(0);
@@ -96,47 +105,27 @@ export default function GroupCompanies() {
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
 
-  // Fetch data from API
+  // Fetch data from API (cached across route changes)
   useEffect(() => {
-    const fetchGroupCompaniesData = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/v1/content/group-companies/public`);
-        const result = await res.json();
-        console.log(result)
-
-        if (result.success && result.data) {
-          // Use API data with fallback
-          if (result.data.header) {
-            setHeader({
-              title: result.data.header.title || FALLBACK_DATA.header.title,
-              highlightedTitle: result.data.header.highlightedTitle || FALLBACK_DATA.header.highlightedTitle,
-              description: result.data.header.description || FALLBACK_DATA.header.description,
-              buttonText: result.data.header.buttonText || FALLBACK_DATA.header.buttonText,
-            });
-          }
-
-          setPlants(
-            result.data.plants?.length > 0
-              ? result.data.plants
-              : FALLBACK_DATA.plants
-          );
-
-          setStats(
-            result.data.stats?.length > 0
-              ? result.data.stats
-              : FALLBACK_DATA.stats
-          );
+    let active = true;
+    fetchCachedContent(apiUrl).then((data) => {
+      if (!active) return;
+      if (data) {
+        if (data.header) {
+          setHeader({
+            title: data.header.title || FALLBACK_DATA.header.title,
+            highlightedTitle: data.header.highlightedTitle || FALLBACK_DATA.header.highlightedTitle,
+            description: data.header.description || FALLBACK_DATA.header.description,
+            buttonText: data.header.buttonText || FALLBACK_DATA.header.buttonText,
+          });
         }
-      } catch (err) {
-        console.error("Failed to fetch group companies data, using fallback:", err);
-        // Fallback data is already set as initial state
-      } finally {
-        setLoading(false);
+        setPlants(data.plants?.length > 0 ? data.plants : FALLBACK_DATA.plants);
+        setStats(data.stats?.length > 0 ? data.stats : FALLBACK_DATA.stats);
       }
-    };
-
-    fetchGroupCompaniesData();
-  }, []);
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [apiUrl]);
 
   // Auto-slide every 4 seconds
   useEffect(() => {

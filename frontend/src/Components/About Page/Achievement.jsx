@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -70,11 +71,17 @@ const FALLBACK_DATA = {
 };
 
 export default function Achievements() {
+    const apiUrl = `${BASE_URL}/api/v1/content/achievements/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [header, setHeader] = useState(FALLBACK_DATA.header);
-    const [slides, setSlides] = useState(FALLBACK_DATA.slides);
-    const [categories, setCategories] = useState(FALLBACK_DATA.categories);
-    const [loading, setLoading] = useState(true);
+    const [header, setHeader] = useState(() => cachedInit ? {
+        title: cachedInit.header?.title || FALLBACK_DATA.header.title,
+        description: cachedInit.header?.description || FALLBACK_DATA.header.description,
+    } : FALLBACK_DATA.header);
+    const [slides, setSlides] = useState(() => cachedInit?.slides?.length > 0 ? cachedInit.slides : FALLBACK_DATA.slides);
+    const [categories, setCategories] = useState(() => cachedInit?.categories?.length > 0 ? cachedInit.categories : FALLBACK_DATA.categories);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     // Slider state
     const [current, setCurrent] = useState(0);
@@ -87,42 +94,23 @@ export default function Achievements() {
         document.title = "Our Achievements | Jai Hind Auto Industries";
     }, []);
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchAchievements = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/achievements/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback for each field
-                    setHeader({
-                        title: result.data.header?.title || FALLBACK_DATA.header.title,
-                        description: result.data.header?.description || FALLBACK_DATA.header.description,
-                    });
-
-                    setSlides(
-                        result.data.slides?.length > 0
-                            ? result.data.slides
-                            : FALLBACK_DATA.slides
-                    );
-
-                    setCategories(
-                        result.data.categories?.length > 0
-                            ? result.data.categories
-                            : FALLBACK_DATA.categories
-                    );
-                }
-            } catch (err) {
-                console.error("Failed to fetch achievements, using fallback:", err);
-                // Fallback data is already set as initial state
-            } finally {
-                setLoading(false);
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                setHeader({
+                    title: data.header?.title || FALLBACK_DATA.header.title,
+                    description: data.header?.description || FALLBACK_DATA.header.description,
+                });
+                setSlides(data.slides?.length > 0 ? data.slides : FALLBACK_DATA.slides);
+                setCategories(data.categories?.length > 0 ? data.categories : FALLBACK_DATA.categories);
             }
-        };
-
-        fetchAchievements();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Auto-slide effect
     useEffect(() => {

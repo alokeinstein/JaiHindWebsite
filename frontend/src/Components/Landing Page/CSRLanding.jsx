@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { HiArrowRight } from "react-icons/hi";
 import { useNavigate } from "react-router-dom";
 
+import { fetchCachedContent, getCachedContent } from "../../Utility/contentCache";
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 // Fallback data in case API fails
@@ -30,51 +31,47 @@ const FALLBACK_DATA = {
 };
 
 export default function CSRSection() {
+    const apiUrl = `${BASE_URL}/api/v1/content/csr/public`;
+    const cachedInit = getCachedContent(apiUrl)?.data;
+
     // Data states
-    const [content, setContent] = useState(FALLBACK_DATA.content);
-    const [workAreas, setWorkAreas] = useState(FALLBACK_DATA.workAreas);
-    const [images, setImages] = useState(FALLBACK_DATA.images);
-    const [loading, setLoading] = useState(true);
+    const [content, setContent] = useState(() => cachedInit?.content ? {
+        title: cachedInit.content.title || FALLBACK_DATA.content.title,
+        companyName: cachedInit.content.companyName || FALLBACK_DATA.content.companyName,
+        description: cachedInit.content.description || FALLBACK_DATA.content.description,
+        buttonText: cachedInit.content.buttonText || FALLBACK_DATA.content.buttonText,
+        buttonLink: cachedInit.content.buttonLink || FALLBACK_DATA.content.buttonLink,
+        workAreasTitle: cachedInit.content.workAreasTitle || FALLBACK_DATA.content.workAreasTitle,
+    } : FALLBACK_DATA.content);
+    const [workAreas, setWorkAreas] = useState(() => cachedInit?.workAreas?.length > 0 ? cachedInit.workAreas : FALLBACK_DATA.workAreas);
+    const [images, setImages] = useState(() => cachedInit?.images?.length > 0 ? cachedInit.images : FALLBACK_DATA.images);
+    const [loading, setLoading] = useState(() => !cachedInit);
 
     const Navigate = useNavigate();
 
-    // Fetch data from API
+    // Fetch data from API (cached across route changes)
     useEffect(() => {
-        const fetchCSRData = async () => {
-            try {
-                const res = await fetch(`${BASE_URL}/api/v1/content/csr/public`);
-                const result = await res.json();
-
-                if (result.success && result.data) {
-                    // Use API data with fallback
-                    if (result.data.content) {
-                        setContent({
-                            title: result.data.content.title || FALLBACK_DATA.content.title,
-                            companyName: result.data.content.companyName || FALLBACK_DATA.content.companyName,
-                            description: result.data.content.description || FALLBACK_DATA.content.description,
-                            buttonText: result.data.content.buttonText || FALLBACK_DATA.content.buttonText,
-                            buttonLink: result.data.content.buttonLink || FALLBACK_DATA.content.buttonLink,
-                            workAreasTitle: result.data.content.workAreasTitle || FALLBACK_DATA.content.workAreasTitle,
-                        });
-                    }
-
-                    if (result.data.workAreas?.length > 0) {
-                        setWorkAreas(result.data.workAreas);
-                    }
-
-                    if (result.data.images?.length > 0) {
-                        setImages(result.data.images);
-                    }
+        let active = true;
+        fetchCachedContent(apiUrl).then((data) => {
+            if (!active) return;
+            if (data) {
+                if (data.content) {
+                    setContent({
+                        title: data.content.title || FALLBACK_DATA.content.title,
+                        companyName: data.content.companyName || FALLBACK_DATA.content.companyName,
+                        description: data.content.description || FALLBACK_DATA.content.description,
+                        buttonText: data.content.buttonText || FALLBACK_DATA.content.buttonText,
+                        buttonLink: data.content.buttonLink || FALLBACK_DATA.content.buttonLink,
+                        workAreasTitle: data.content.workAreasTitle || FALLBACK_DATA.content.workAreasTitle,
+                    });
                 }
-            } catch (err) {
-                console.error("Failed to fetch CSR data, using fallback:", err);
-            } finally {
-                setLoading(false);
+                if (data.workAreas?.length > 0) setWorkAreas(data.workAreas);
+                if (data.images?.length > 0) setImages(data.images);
             }
-        };
-
-        fetchCSRData();
-    }, []);
+            setLoading(false);
+        });
+        return () => { active = false; };
+    }, [apiUrl]);
 
     // Loading state
     if (loading) {

@@ -61,18 +61,43 @@ server.use((req,res,next)=>{
   res.set('X-DNS-Prefetch-Control','off')
   next()
 })
-server.use(express.static('local-ui/dist'))
+server.use('/assets', express.static('local-ui/dist/assets', { maxAge: '365d', immutable: true, etag: true }))
+server.use('/cinematic', express.static('local-ui/dist/cinematic', {
+  maxAge: '365d',
+  immutable: true,
+  etag: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.json')) res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+  },
+}))
+server.use('/models', express.static('local-ui/dist/models', { maxAge: '365d', immutable: true, etag: true }))
+server.use('/leadership-journey', express.static('local-ui/dist/leadership-journey', { maxAge: '365d', immutable: true, etag: true }))
+server.use(express.static('local-ui/dist', {
+  etag: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('index.html')) res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
+    else if (/\.(webp|png|jpg|jpeg|avif|mp4|webm|woff2)$/i.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=604800')
+  },
+}))
 server.use((req,res,next)=>{
-  if(req.method==='GET' && !/^\/(api|media|disabled|assets)(\/|$)/.test(req.path) && req.accepts('html'))
+  if(req.method==='GET' && !/^\/(api|media|disabled|assets|cinematic|models|leadership-journey)(\/|$)/.test(req.path) && req.accepts('html')) {
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
     return res.sendFile(fileURLToPath(new URL('./local-ui/dist/index.html',import.meta.url)))
+  }
   next()
 })
 // Windows strips the trailing space in this ImageKit directory name.
 server.use('/media',(req,res,next)=>{
   req.url=req.url.replace('/Our%20Story%20About%20/','/Our%20Story%20About/')
   next()
-},express.static('local-media',{index:false,redirect:false}), (req,res)=>res.sendStatus(404))
-server.use((req,res,next)=>req.method==='GET' && (req.path==='/' || /^\/api\/v1\/content\/[\w/-]+\/public$/.test(req.path)) ? next() : res.sendStatus(403))
+},express.static('local-media',{index:false,redirect:false,maxAge:'30d',immutable:false,etag:true}), (req,res)=>res.sendStatus(404))
+server.use((req,res,next)=>{
+  if (req.method==='GET' && /^\/api\/v1\/content\/[\w/-]+\/public$/.test(req.path)) {
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
+    return next()
+  }
+  return req.method==='GET' && req.path==='/' ? next() : res.sendStatus(403)
+})
 if (services) {
   const { connectDB } = await import(src+'DB/DB.js')
   await connectDB()
